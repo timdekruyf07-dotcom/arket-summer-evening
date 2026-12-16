@@ -1,0 +1,687 @@
+/* ==========================================================
+   ARKET — A SCANDINAVIAN SUMMER EVENING
+   DESIGN SYSTEM
+========================================================== */
+
+:root {
+
+    /* ======================================================
+       01. CORE COLOUR PALETTE
+    ====================================================== */
+
+    --color-cream: #f2efe5;
+    --color-warm-white: #faf8f2;
+    --color-linen: #e7e0d1;
+    --color-sand: #d7cebe;
+
+    --color-stone: #c4b8a5;
+    --color-taupe: #aa9987;
+
+    --color-rose: #bc928b;
+    --color-rose-light: #d9b8ae;
+    --color-rose-dark: #926b63;
+
+    --color-olive: #77765b;
+    --color-olive-light: #a4a287;
+    --color-olive-dark: #434a35;
+    --color-velvet: #626c40;
+
+    --color-oak: #795b3d;
+    --color-oak-light: #ac8860;
+    --color-walnut: #493529;
+    --color-espresso: #33291f;
+
+    --color-amber: #c7a263;
+    --color-gold: #c4a16d;
+
+    --color-metal: #b6b5ad;
+    --color-metal-dark: #777873;
+
+    --color-charcoal: #272922;
+    --color-black: #191b17;
+    --color-white: #ffffff;
+
+
+    /* ======================================================
+       02. SEMANTIC COLOURS
+    ====================================================== */
+
+    --background-primary: var(--color-cream);
+    --background-secondary: var(--color-warm-white);
+    --background-tertiary: var(--color-linen);
+
+    --background-dark: var(--color-charcoal);
+    --background-deep: var(--color-black);
+
+    --background-accent: var(--color-olive);
+    --background-muted: var(--color-sand);
+
+    --text-primary: #292a23;
+    --text-secondary: #605d51;
+    --text-muted: #71695d;
+    --text-light: #f7f3e8;
+    --text-light-muted: rgba(247, 243, 232, 0.72);
+
+    --text-on-olive: #fffdf5;
+
+    --accent-primary: var(--color-olive-dark);
+    --accent-secondary: var(--color-rose);
+    --accent-warm: var(--color-gold);
+
+    --border-primary: rgba(41, 42, 35, 0.16);
+    --border-subtle: rgba(41, 42, 35, 0.08);
+    --border-light: rgba(255, 255, 255, 0.25);
+
+    --focus-ring: #8b6943;
+
+    --selection-background: #b7b49c;
+    --selection-text: #24261e;
+
+
+    /* ======================================================
+       03. TYPOGRAPHY
+    ====================================================== */
+
+    --font-display:
+        "Playfair Display",
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    --font-body:
+        "DM Sans",
+        Arial,
+        sans-serif;
+
+    --font-interface:
+        "Manrope",
+        Arial,
+        sans-serif;
+
+    --font-brand:
+        "Manrope",
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+
+    --font-weight-light: 300;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --font-size-caption: 0.6875rem;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-md: 1.125rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.5rem;
+    --font-size-2xl: 2rem;
+    --font-size-3xl: 2.5rem;
+    --font-size-4xl: 3rem;
+
+    --font-size-hero:
+        clamp(3.2rem, 7.9vw, 9.5rem);
+
+    --font-size-display:
+        clamp(2.8rem, 5.3vw, 6.5rem);
+
+    --font-size-heading:
+        clamp(2rem, 3.8vw, 4rem);
+
+    --font-size-subheading:
+        clamp(1.25rem, 1.8vw, 1.8rem);
+
+    --font-size-body:
+        clamp(0.975rem, 1.15vw, 1.125rem);
+
+    --line-height-display: 1.03;
+    --line-height-heading: 1.12;
+    --line-height-tight: 1.25;
+    --line-height-body: 1.75;
+    --line-height-relaxed: 1.9;
+
+    --tracking-display: -0.045em;
+    --tracking-heading: -0.035em;
+    --tracking-body: 0.005em;
+    --tracking-label: 0.12em;
+    --tracking-brand: 0.16em;
+
+    --paragraph-width: 62ch;
+    --paragraph-width-narrow: 48ch;
+
+
+    /* ======================================================
+       04. SPACING SYSTEM
+    ====================================================== */
+
+    --space-0: 0;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-7: 1.75rem;
+    --space-8: 2rem;
+
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-14: 3.5rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --space-24: 6rem;
+    --space-28: 7rem;
+    --space-32: 8rem;
+    --space-40: 10rem;
+    --space-48: 12rem;
+
+    --section-spacing:
+        clamp(5rem, 10vw, 12rem);
+
+    --section-spacing-small:
+        clamp(3rem, 6vw, 7rem);
+
+    --page-gutter:
+        clamp(1.25rem, 5.5vw, 8rem);
+
+    --container-width: 1560px;
+    --container-wide: 1800px;
+    --container-narrow: 960px;
+
+    --grid-gap:
+        clamp(1rem, 3vw, 3.5rem);
+
+    --grid-gap-large:
+        clamp(2rem, 6vw, 8rem);
+
+
+    /* ======================================================
+       05. LAYOUT
+    ====================================================== */
+
+    --header-height: 88px;
+    --header-height-mobile: 68px;
+
+    --hero-min-height: 680px;
+    --hero-content-width: 1120px;
+
+    --button-height: 58px;
+    --button-height-small: 46px;
+
+    --button-padding-x: 1.75rem;
+    --button-gap: 1.5rem;
+
+    --icon-size-small: 16px;
+    --icon-size: 24px;
+    --icon-size-large: 32px;
+
+    --touch-target: 44px;
+
+
+    /* ======================================================
+       06. BORDERS AND RADIUS
+    ====================================================== */
+
+    --border-width: 1px;
+    --border-width-strong: 2px;
+
+    --radius-none: 0;
+    --radius-small: 3px;
+    --radius-medium: 6px;
+    --radius-large: 12px;
+    --radius-rounded: 24px;
+    --radius-pill: 999px;
+    --radius-circle: 50%;
+
+
+    /* ======================================================
+       07. SHADOWS
+    ====================================================== */
+
+    --shadow-subtle:
+        0 2px 8px rgba(27, 24, 19, 0.04);
+
+    --shadow-small:
+        0 4px 16px rgba(27, 24, 19, 0.07);
+
+    --shadow-medium:
+        0 12px 40px rgba(27, 24, 19, 0.1);
+
+    --shadow-large:
+        0 24px 80px rgba(27, 24, 19, 0.14);
+
+    --shadow-panel:
+        0 16px 70px rgba(0, 0, 0, 0.22);
+
+    --shadow-text:
+        0 2px 22px rgba(0, 0, 0, 0.22);
+
+    --shadow-focus:
+        0 0 0 3px rgba(139, 105, 67, 0.35);
+
+
+    /* ======================================================
+       08. LIGHTING AND GRADIENTS
+    ====================================================== */
+
+    --gradient-hero:
+
+        linear-gradient(
+            90deg,
+            rgba(24, 20, 15, 0.62) 0%,
+            rgba(24, 20, 15, 0.34) 42%,
+            rgba(24, 20, 15, 0.04) 100%
+        ),
+
+        linear-gradient(
+            0deg,
+            rgba(20, 18, 14, 0.55) 0%,
+            transparent 40%
+        );
+
+    --gradient-hero-mobile:
+
+        linear-gradient(
+            0deg,
+            rgba(24, 20, 15, 0.72) 0%,
+            rgba(24, 20, 15, 0.32) 50%,
+            rgba(24, 20, 15, 0.04) 100%
+        );
+
+    --gradient-gallery:
+
+        linear-gradient(
+            0deg,
+            rgba(18, 17, 13, 0.57) 0%,
+            transparent 55%
+        );
+
+    --gradient-preview:
+
+        linear-gradient(
+            90deg,
+            rgba(22, 21, 17, 0.64) 0%,
+            rgba(22, 21, 17, 0.23) 60%,
+            transparent 100%
+        );
+
+    --gradient-closing:
+
+        linear-gradient(
+            rgba(30, 26, 19, 0.29),
+            rgba(30, 26, 19, 0.4)
+        );
+
+    --gradient-golden-hour:
+
+        linear-gradient(
+            135deg,
+            #f6e5bb 0%,
+            #ddb380 44%,
+            #a97758 100%
+        );
+
+    --gradient-linen:
+
+        linear-gradient(
+            135deg,
+            #f5f0e5 0%,
+            #e9e1d1 50%,
+            #d7cbb8 100%
+        );
+
+
+    /* ======================================================
+       09. ANIMATION EASING
+    ====================================================== */
+
+    --ease-linear:
+        linear;
+
+    --ease-standard:
+        cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+    --ease-enter:
+        cubic-bezier(0.16, 1, 0.3, 1);
+
+    --ease-exit:
+        cubic-bezier(0.7, 0, 0.84, 0);
+
+    --ease-cinematic:
+        cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    --ease-smooth:
+        cubic-bezier(0.65, 0, 0.35, 1);
+
+    --ease-soft:
+        cubic-bezier(0.33, 1, 0.68, 1);
+
+    --duration-instant: 80ms;
+    --duration-fast: 180ms;
+    --duration-normal: 350ms;
+    --duration-medium: 550ms;
+    --duration-slow: 800ms;
+    --duration-reveal: 1100ms;
+    --duration-cinematic: 1600ms;
+    --duration-image: 9000ms;
+
+    --transition-colour:
+        color var(--duration-fast) var(--ease-standard);
+
+    --transition-background:
+        background-color var(--duration-normal) var(--ease-standard);
+
+    --transition-opacity:
+        opacity var(--duration-normal) var(--ease-standard);
+
+    --transition-transform:
+        transform var(--duration-medium) var(--ease-enter);
+
+
+    /* ======================================================
+       10. IMAGE TREATMENT
+    ====================================================== */
+
+    --image-saturation: 0.92;
+    --image-contrast: 0.98;
+    --image-brightness: 1;
+
+    --image-filter:
+
+        saturate(var(--image-saturation))
+        contrast(var(--image-contrast))
+        brightness(var(--image-brightness));
+
+    --image-hover-scale: 1.035;
+    --hero-image-scale: 1.035;
+
+
+    /* ======================================================
+       11. VIRTUAL EXPERIENCE
+    ====================================================== */
+
+    --experience-background: #29281f;
+
+    --experience-ui-background:
+        rgba(30, 31, 25, 0.72);
+
+    --experience-ui-solid: #303128;
+
+    --experience-ui-hover:
+        rgba(255, 255, 255, 0.12);
+
+    --experience-ui-border:
+        rgba(255, 255, 255, 0.18);
+
+    --experience-ui-text: #f4f0e5;
+
+    --experience-ui-muted:
+        rgba(244, 240, 229, 0.68);
+
+    --experience-accent: #d0c3a5;
+    --experience-highlight: #e4d8bc;
+
+    --experience-glass-blur: 16px;
+
+    --experience-header-height: 90px;
+    --experience-toolbar-height: 64px;
+
+    --experience-gutter:
+        clamp(1rem, 3vw, 3rem);
+
+    --experience-panel-width: 360px;
+    --experience-map-width: 380px;
+
+    --experience-crosshair-size: 5px;
+
+    --experience-joystick-size: 112px;
+    --experience-joystick-thumb-size: 44px;
+
+
+    /* ======================================================
+       12. PHYSICAL STORE COLOURS
+       Used as CSS references for the 3D environment.
+    ====================================================== */
+
+    --store-wall: #ded5c2;
+    --store-ceiling: #e7dfce;
+    --store-floor: #b6a48b;
+
+    --store-oak: #8c6846;
+    --store-walnut: #5a402e;
+    --store-travertine: #d1c2a8;
+
+    --store-linen: #eee5d3;
+    --store-curtain: #c8b49f;
+    --store-rose-tile: #bd9089;
+
+    --store-velvet: #626e43;
+    --store-metal: #8e8f87;
+
+    --store-glass: #ddd4ad;
+    --store-plant: #405437;
+    --store-plant-light: #77835d;
+
+    --store-garment-white: #eee9dc;
+    --store-garment-cream: #d8cbb2;
+    --store-garment-beige: #b8a48b;
+    --store-garment-rose: #b48d85;
+    --store-garment-olive: #777b61;
+    --store-garment-brown: #79614b;
+    --store-garment-dark: #34372d;
+
+    --store-light-warm: #ffd8a1;
+    --store-light-neutral: #fff3dc;
+    --store-light-ambient: #e6d3b1;
+    --store-light-sunset: #ffcc8f;
+
+
+    /* ======================================================
+       13. FLOOR PLAN
+    ====================================================== */
+
+    --map-background: #e9e2d4;
+    --map-wall: #665e4e;
+    --map-floor: #d9cfba;
+    --map-furniture: #aba18e;
+    --map-lounge: #81876a;
+    --map-plant: #69775b;
+
+    --map-player: #515c3c;
+    --map-player-ring: #f7f1df;
+
+    --map-label: #3a392e;
+    --map-path: rgba(81, 92, 60, 0.2);
+
+
+    /* ======================================================
+       14. STATE COLOURS
+    ====================================================== */
+
+    --color-success: #5d7150;
+    --color-warning: #a88043;
+    --color-error: #a15e52;
+
+    --color-disabled:
+        rgba(41, 42, 35, 0.4);
+
+    --color-loading-track:
+        rgba(41, 42, 35, 0.13);
+
+
+    /* ======================================================
+       15. Z-INDEX SYSTEM
+    ====================================================== */
+
+    --z-background: -1;
+    --z-base: 1;
+    --z-overlay: 10;
+    --z-content: 20;
+
+    --z-header: 100;
+    --z-navigation: 110;
+    --z-mobile-menu: 120;
+
+    --z-experience: 1000;
+    --z-experience-canvas: 1;
+    --z-experience-interface: 10;
+    --z-experience-panel: 30;
+    --z-experience-welcome: 50;
+    --z-experience-loading: 80;
+
+    --z-tooltip: 2000;
+    --z-toast: 3000;
+    --z-loader: 5000;
+    --z-skip-link: 6000;
+
+
+    /* ======================================================
+       16. SAFE AREAS
+       iPhone and other edge-to-edge displays.
+    ====================================================== */
+
+    --safe-area-top:
+        env(safe-area-inset-top, 0px);
+
+    --safe-area-right:
+        env(safe-area-inset-right, 0px);
+
+    --safe-area-bottom:
+        env(safe-area-inset-bottom, 0px);
+
+    --safe-area-left:
+        env(safe-area-inset-left, 0px);
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE TOKENS — LARGE TABLETS
+========================================================== */
+
+@media (max-width: 1100px) {
+
+    :root {
+
+        --header-height: 76px;
+
+        --section-spacing:
+            clamp(4.5rem, 9vw, 8rem);
+
+        --page-gutter:
+            clamp(1.5rem, 4.5vw, 4rem);
+
+        --grid-gap-large:
+            clamp(2rem, 5vw, 5rem);
+
+        --font-size-hero:
+            clamp(3.2rem, 8.5vw, 7rem);
+
+        --font-size-display:
+            clamp(2.6rem, 6vw, 5rem);
+
+    }
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE TOKENS — MOBILE
+========================================================== */
+
+@media (max-width: 700px) {
+
+    :root {
+
+        --header-height: var(--header-height-mobile);
+
+        --page-gutter: 1.4rem;
+
+        --section-spacing:
+            clamp(4rem, 12vw, 6rem);
+
+        --section-spacing-small: 3.5rem;
+
+        --grid-gap: 1.25rem;
+        --grid-gap-large: 2.5rem;
+
+        --font-size-hero:
+            clamp(2.9rem, 10.5vw, 5.5rem);
+
+        --font-size-display:
+            clamp(2.4rem, 8vw, 4rem);
+
+        --font-size-heading:
+            clamp(1.9rem, 6vw, 3rem);
+
+        --font-size-body: 1rem;
+
+        --hero-min-height: 560px;
+
+        --button-height: 54px;
+        --button-padding-x: 1.35rem;
+
+        --experience-header-height: 72px;
+        --experience-gutter: 1rem;
+        --experience-panel-width: 100%;
+
+        --experience-glass-blur: 10px;
+
+        --experience-joystick-size: 104px;
+        --experience-joystick-thumb-size: 42px;
+
+    }
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE TOKENS — SMALL MOBILE
+========================================================== */
+
+@media (max-width: 380px) {
+
+    :root {
+
+        --page-gutter: 1.15rem;
+
+        --font-size-hero:
+            clamp(2.6rem, 10vw, 3.7rem);
+
+        --font-size-display: 2.25rem;
+
+        --experience-gutter: 0.75rem;
+
+        --experience-joystick-size: 94px;
+        --experience-joystick-thumb-size: 38px;
+
+    }
+
+}
+
+
+/* ==========================================================
+   REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    :root {
+
+        --duration-instant: 1ms;
+        --duration-fast: 1ms;
+        --duration-normal: 1ms;
+        --duration-medium: 1ms;
+        --duration-slow: 1ms;
+        --duration-reveal: 1ms;
+        --duration-cinematic: 1ms;
+        --duration-image: 1ms;
+
+        --image-hover-scale: 1;
+        --hero-image-scale: 1;
+
+    }
+
+}
