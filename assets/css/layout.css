@@ -1,0 +1,2009 @@
+/* ==========================================================
+   ARKET — A SCANDINAVIAN SUMMER EVENING
+   EDITORIAL WEBSITE LAYOUT
+========================================================== */
+
+
+/* ==========================================================
+   01. HERO SECTION
+========================================================== */
+
+.hero {
+
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    width: 100%;
+
+    min-height: var(--hero-min-height);
+    min-height: max(var(--hero-min-height), 100svh);
+
+    padding-top:
+        calc(
+            var(--header-height) +
+            var(--space-12)
+        );
+
+    padding-bottom: 140px;
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+    background-color: var(--color-walnut);
+
+    color: var(--text-light);
+
+}
+
+
+/* ==========================================================
+   02. HERO MEDIA
+========================================================== */
+
+.hero-media {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: var(--z-background);
+
+    overflow: hidden;
+
+}
+
+.hero-media picture {
+
+    display: block;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+}
+
+.hero-image {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center center;
+
+}
+
+.hero.is-ready .hero-image {
+
+    animation:
+
+        cinematic-scale
+        var(--duration-image)
+        var(--ease-cinematic)
+        both;
+
+}
+
+.hero-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: var(--gradient-hero);
+
+    pointer-events: none;
+
+}
+
+
+/* ==========================================================
+   03. HERO CONTENT
+========================================================== */
+
+.hero-content {
+
+    position: relative;
+
+    z-index: var(--z-content);
+
+    width: 100%;
+    max-width: var(--container-width);
+
+    margin-inline: auto;
+
+    padding-inline: var(--page-gutter);
+
+}
+
+.hero-eyebrow {
+
+    margin-bottom:
+        clamp(1.5rem, 3vw, 2.5rem);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+
+    line-height: 1.5;
+
+    letter-spacing: 0.15em;
+
+    text-transform: uppercase;
+
+}
+
+.hero-title {
+
+    max-width: var(--hero-content-width);
+
+    font-family: var(--font-display);
+    font-size: var(--font-size-hero);
+    font-weight: var(--font-weight-regular);
+
+    line-height: 1.02;
+
+    letter-spacing: var(--tracking-display);
+
+    text-wrap: balance;
+
+}
+
+.hero-title-italic {
+
+    display: block;
+
+    font-weight: var(--font-weight-regular);
+    font-style: italic;
+
+}
+
+.hero-description {
+
+    max-width: 470px;
+
+    margin-top:
+        clamp(1.5rem, 3vw, 2.5rem);
+
+    color: rgba(255, 255, 255, 0.88);
+
+    font-family: var(--font-body);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-light);
+
+    line-height: 1.75;
+
+}
+
+.hero-content > .button {
+
+    min-width: 220px;
+
+    margin-top:
+        clamp(1.5rem, 3vw, 2.75rem);
+
+}
+
+.hero.is-ready .hero-eyebrow {
+
+    animation:
+
+        fade-up
+        1000ms
+        var(--ease-enter)
+        100ms
+        both;
+
+}
+
+.hero.is-ready .hero-title {
+
+    animation:
+
+        fade-up
+        1400ms
+        var(--ease-enter)
+        180ms
+        both;
+
+}
+
+.hero.is-ready .hero-description {
+
+    animation:
+
+        fade-up
+        1100ms
+        var(--ease-enter)
+        360ms
+        both;
+
+}
+
+.hero.is-ready .hero-content > .button {
+
+    animation:
+
+        fade-up
+        1000ms
+        var(--ease-enter)
+        500ms
+        both;
+
+}
+
+
+/* ==========================================================
+   04. HERO FOOTER
+========================================================== */
+
+.hero-bottom {
+
+    position: absolute;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    z-index: var(--z-content);
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+
+    justify-content: space-between;
+    align-items: end;
+
+    gap: var(--space-5);
+
+    padding:
+
+        var(--space-6)
+        var(--page-gutter)
+        max(
+            var(--space-6),
+            var(--safe-area-bottom)
+        );
+
+}
+
+.hero-location {
+
+    justify-self: start;
+
+    padding-bottom: var(--space-3);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+
+    line-height: 1.5;
+
+    opacity: 0.8;
+
+}
+
+.hero-bottom .scroll-indicator {
+
+    justify-self: center;
+
+}
+
+.hero-bottom .sound-toggle {
+
+    justify-self: end;
+
+}
+
+.hero.is-ready .hero-bottom {
+
+    animation:
+
+        fade-in
+        1500ms
+        var(--ease-standard)
+        700ms
+        both;
+
+}
+
+
+/* ==========================================================
+   05. CONCEPT SECTION
+========================================================== */
+
+.concept-section {
+
+    background-color: var(--background-primary);
+
+}
+
+.concept-layout {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 0.85fr);
+
+    align-items: center;
+
+    gap: var(--grid-gap-large);
+
+}
+
+.concept-content {
+
+    max-width: 650px;
+
+}
+
+.concept-content .eyebrow {
+
+    color: var(--text-secondary);
+
+}
+
+.concept-content .display-heading {
+
+    max-width: 690px;
+
+}
+
+.concept-copy {
+
+    max-width: 510px;
+
+    margin-top:
+        clamp(2rem, 4vw, 3.5rem);
+
+    color: var(--text-secondary);
+
+    font-size: var(--font-size-body);
+
+}
+
+.concept-content .text-link {
+
+    margin-top: var(--space-8);
+
+}
+
+.concept-image {
+
+    position: relative;
+
+    width: 100%;
+
+    max-width: 610px;
+
+    justify-self: end;
+
+}
+
+.concept-image img {
+
+    display: block;
+
+    width: 100%;
+
+    aspect-ratio: 4 / 5;
+
+    object-fit: cover;
+
+    object-position: center;
+
+    background-color: var(--color-linen);
+
+    filter: var(--image-filter);
+
+}
+
+
+/* ==========================================================
+   06. INTERIOR SECTION
+========================================================== */
+
+.interior-section {
+
+    padding-top:
+        clamp(3rem, 6vw, 7rem);
+
+    background-color: var(--background-secondary);
+
+}
+
+.interior-heading {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    padding-bottom:
+        clamp(2.5rem, 5vw, 5rem);
+
+    text-align: center;
+
+}
+
+.interior-heading .eyebrow {
+
+    color: var(--text-secondary);
+
+}
+
+.interior-heading .display-heading {
+
+    max-width: 1000px;
+
+}
+
+.interior-heading .section-description {
+
+    max-width: 600px;
+
+    margin-top: var(--space-6);
+
+}
+
+
+/* ==========================================================
+   07. INTERIOR GALLERY
+========================================================== */
+
+.interior-gallery {
+
+    position: relative;
+
+    width: 100%;
+
+    min-height: 560px;
+
+    height: clamp(
+        560px,
+        46vw,
+        900px
+    );
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+    background-color: var(--color-walnut);
+
+    color: var(--text-light);
+
+}
+
+.gallery-track {
+
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+}
+
+.gallery-slide {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+}
+
+.gallery-slide.is-active {
+
+    animation:
+
+        fade-in
+        var(--duration-slow)
+        var(--ease-standard)
+        both;
+
+}
+
+.gallery-slide img {
+
+    display: block;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+
+}
+
+.gallery-slide.is-active img {
+
+    animation:
+
+        cinematic-scale
+        12000ms
+        linear
+        both;
+
+}
+
+.gallery-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: var(--gradient-gallery);
+
+    pointer-events: none;
+
+}
+
+.gallery-slide figcaption {
+
+    position: absolute;
+
+    bottom:
+        clamp(2rem, 5vw, 5rem);
+
+    left: var(--page-gutter);
+
+    z-index: var(--z-content);
+
+    max-width: min(
+        580px,
+        calc(100% - var(--page-gutter) - 260px)
+    );
+
+    color: var(--text-light);
+
+}
+
+.gallery-slide figcaption h3 {
+
+    margin-bottom: var(--space-3);
+
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 4.5rem);
+    font-weight: var(--font-weight-regular);
+
+    line-height: 1.1;
+
+}
+
+.gallery-slide figcaption p {
+
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-light);
+
+    line-height: 1.6;
+
+    color: rgba(255, 255, 255, 0.85);
+
+}
+
+.gallery-slide.is-active figcaption {
+
+    animation:
+
+        fade-up
+        var(--duration-slow)
+        var(--ease-enter)
+        100ms
+        both;
+
+}
+
+
+/* ==========================================================
+   08. VIRTUAL EXPERIENCE PREVIEW
+========================================================== */
+
+.experience-preview {
+
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    min-height:
+        clamp(580px, 52vw, 860px);
+
+    margin-top: var(--section-spacing);
+
+    padding-top: var(--space-20);
+    padding-bottom: var(--space-20);
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+    background-color: var(--color-olive-dark);
+
+    color: var(--text-light);
+
+}
+
+.experience-preview-media {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: var(--z-background);
+
+}
+
+.experience-preview-media img {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+
+}
+
+.experience-preview-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: var(--gradient-preview);
+
+}
+
+.experience-preview-content {
+
+    position: relative;
+
+    z-index: var(--z-content);
+
+    width: 100%;
+
+    max-width: var(--container-width);
+
+    margin-inline: auto;
+
+    padding-inline: var(--page-gutter);
+
+}
+
+.experience-preview-content .eyebrow {
+
+    margin-bottom: var(--space-6);
+
+    color: var(--text-light-muted);
+
+}
+
+.experience-preview-content h2 {
+
+    max-width: 750px;
+
+    font-size: clamp(3.2rem, 6.7vw, 7rem);
+
+    font-weight: var(--font-weight-regular);
+
+    line-height: 1.05;
+
+    letter-spacing: var(--tracking-display);
+
+}
+
+.experience-preview-content > p:not(.eyebrow) {
+
+    max-width: 460px;
+
+    margin-top: var(--space-6);
+
+    color: rgba(255, 255, 255, 0.85);
+
+    font-size: var(--font-size-md);
+
+    font-weight: var(--font-weight-light);
+
+    line-height: 1.8;
+
+}
+
+.experience-preview-content .button {
+
+    min-width: 205px;
+
+    margin-top: var(--space-8);
+
+}
+
+
+/* ==========================================================
+   09. MATERIALS SECTION
+========================================================== */
+
+.materials-section {
+
+    background-color: var(--background-primary);
+
+}
+
+.materials-heading {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.2fr)
+        minmax(0, 0.8fr);
+
+    gap: var(--grid-gap-large);
+
+    align-items: end;
+
+    margin-bottom:
+        clamp(2.5rem, 5vw, 5rem);
+
+}
+
+.materials-heading .eyebrow {
+
+    color: var(--text-secondary);
+
+}
+
+.materials-heading .section-description {
+
+    justify-self: end;
+
+    max-width: 440px;
+
+    padding-bottom: var(--space-2);
+
+}
+
+.material-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+
+    column-gap: var(--space-5);
+    row-gap: var(--space-10);
+
+}
+
+.material-grid > .material-card {
+
+    min-width: 0;
+
+}
+
+
+/* ==========================================================
+   10. COLLECTION SECTION
+========================================================== */
+
+.collection-section {
+
+    background-color: var(--background-tertiary);
+
+}
+
+.collection-layout {
+
+    display: grid;
+
+    grid-template-columns:
+
+        minmax(0, 1fr)
+
+        minmax(0, 0.85fr);
+
+    align-items: center;
+
+    gap: var(--grid-gap-large);
+
+}
+
+.collection-image {
+
+    width: 100%;
+
+    max-width: 680px;
+
+    overflow: hidden;
+
+    background-color: var(--color-sand);
+
+}
+
+.collection-image img {
+
+    display: block;
+
+    width: 100%;
+
+    aspect-ratio: 4 / 5;
+
+    object-fit: cover;
+
+    filter: var(--image-filter);
+
+}
+
+.collection-content {
+
+    max-width: 520px;
+
+}
+
+.collection-content > .eyebrow {
+
+    color: var(--text-secondary);
+
+}
+
+.collection-content .display-heading {
+
+    margin-bottom:
+        clamp(1.75rem, 4vw, 3rem);
+
+}
+
+.collection-content > p:not(.eyebrow) {
+
+    color: var(--text-secondary);
+
+    line-height: var(--line-height-body);
+
+}
+
+
+/* ==========================================================
+   11. MUSIC SECTION
+========================================================== */
+
+.music-section {
+
+    background-color: var(--color-olive-dark);
+
+    color: var(--text-light);
+
+}
+
+.music-layout {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    min-height: 650px;
+
+}
+
+.music-image {
+
+    position: relative;
+
+    min-height:
+        clamp(620px, 54vw, 950px);
+
+    overflow: hidden;
+
+    background-color: var(--color-walnut);
+
+}
+
+.music-image img {
+
+    display: block;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+
+    filter:
+        saturate(0.85)
+        brightness(0.94);
+
+}
+
+.music-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+    align-items: flex-start;
+
+    padding-block:
+        clamp(4rem, 8vw, 10rem);
+
+    padding-inline:
+        clamp(2.5rem, 7vw, 8rem);
+
+}
+
+.music-content .eyebrow {
+
+    color: var(--text-light-muted);
+
+}
+
+.music-content .display-heading {
+
+    max-width: 620px;
+
+    margin-bottom:
+        clamp(1.75rem, 3vw, 3rem);
+
+}
+
+.music-content > p:not(.eyebrow):not(.audio-status) {
+
+    max-width: 490px;
+
+    color: rgba(255, 255, 255, 0.78);
+
+    line-height: var(--line-height-body);
+
+}
+
+.music-content .button {
+
+    justify-content: flex-start;
+
+    gap: var(--space-3);
+
+    margin-top: var(--space-8);
+
+    border-color:
+        rgba(255, 255, 255, 0.45);
+
+    color: var(--text-light);
+
+}
+
+.music-content .audio-status {
+
+    color: var(--text-light-muted);
+
+}
+
+@media (hover: hover) {
+
+    .music-content .button:hover {
+
+        background-color: var(--color-warm-white);
+
+        border-color: var(--color-warm-white);
+
+        color: var(--color-olive-dark);
+
+    }
+
+}
+
+
+/* ==========================================================
+   12. LOCATION SECTION
+========================================================== */
+
+.location-section {
+
+    background-color: var(--background-secondary);
+
+}
+
+.location-heading {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    max-width: 900px;
+
+    margin-inline: auto;
+
+    margin-bottom:
+        clamp(2.5rem, 5vw, 5rem);
+
+    text-align: center;
+
+}
+
+.location-heading .eyebrow {
+
+    color: var(--text-secondary);
+
+}
+
+.location-heading .display-heading {
+
+    max-width: 850px;
+
+}
+
+.location-heading .section-description {
+
+    max-width: 600px;
+
+    margin-top: var(--space-6);
+
+}
+
+.location-grid {
+
+    display: grid;
+
+    grid-template-columns:
+
+        minmax(0, 1.25fr)
+
+        minmax(0, 0.75fr);
+
+    grid-template-rows: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+
+    gap: var(--space-5);
+
+    min-height: 580px;
+
+}
+
+.location-image {
+
+    position: relative;
+
+    min-width: 0;
+
+    min-height: 0;
+
+    overflow: hidden;
+
+    background-color: var(--color-sand);
+
+}
+
+.location-image-large {
+
+    grid-row: span 2;
+
+    aspect-ratio: 4 / 5;
+
+}
+
+.location-image img {
+
+    display: block;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+
+    filter: var(--image-filter);
+
+    transition:
+
+        transform
+        var(--duration-cinematic)
+        var(--ease-cinematic);
+
+}
+
+@media (hover: hover) {
+
+    .location-image:hover img {
+
+        transform: scale(1.035);
+
+    }
+
+}
+
+
+/* ==========================================================
+   13. CLOSING SECTION
+========================================================== */
+
+.closing-section {
+
+    position: relative;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    min-height:
+        clamp(620px, 55vw, 900px);
+
+    padding-block:
+        clamp(5rem, 10vw, 10rem);
+
+    padding-inline: var(--page-gutter);
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+    background-color: var(--color-walnut);
+
+    color: var(--text-light);
+
+}
+
+.closing-media {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: var(--z-background);
+
+}
+
+.closing-media img {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+
+}
+
+.closing-media::after {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: var(--gradient-closing);
+
+    content: "";
+
+}
+
+.closing-content {
+
+    position: relative;
+
+    z-index: var(--z-content);
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+
+    max-width: 1050px;
+
+    text-align: center;
+
+}
+
+.closing-brand {
+
+    margin-bottom:
+        clamp(2rem, 4vw, 3.5rem);
+
+    font-family: var(--font-brand);
+    font-size: clamp(1.4rem, 2vw, 2rem);
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1;
+
+    letter-spacing: 0.18em;
+
+}
+
+.closing-content h2 {
+
+    max-width: 980px;
+
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 5.2vw, 5.8rem);
+    font-weight: var(--font-weight-regular);
+
+    line-height: 1.12;
+
+    letter-spacing: var(--tracking-heading);
+
+    text-wrap: balance;
+
+    text-shadow:
+        0 2px 35px rgba(0, 0, 0, 0.22);
+
+}
+
+.closing-content h2 em {
+
+    display: block;
+
+    margin-top: var(--space-2);
+
+    font-style: italic;
+
+}
+
+.closing-content .button {
+
+    min-width: 230px;
+
+    margin-top:
+        clamp(2rem, 4vw, 3.5rem);
+
+}
+
+
+/* ==========================================================
+   14. FOOTER LAYOUT
+========================================================== */
+
+.site-footer {
+
+    padding-top:
+        clamp(3rem, 6vw, 6rem);
+
+    padding-bottom:
+        clamp(2rem, 3vw, 3rem);
+
+    background-color: var(--background-primary);
+
+}
+
+.footer-container {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    column-gap: var(--space-8);
+    row-gap: var(--space-10);
+
+    align-items: start;
+
+}
+
+.footer-bottom {
+
+    grid-column: 1 / -1;
+
+}
+
+
+/* ==========================================================
+   15. TABLET LAYOUT
+========================================================== */
+
+@media (max-width: 1100px) {
+
+    .hero {
+
+        min-height: max(650px, 100svh);
+
+    }
+
+    .concept-layout {
+
+        gap: clamp(2.5rem, 5vw, 5rem);
+
+    }
+
+    .concept-image {
+
+        max-width: 500px;
+
+    }
+
+    .location-grid {
+
+        min-height: 480px;
+
+    }
+
+    .music-layout {
+
+        min-height: 580px;
+
+    }
+
+    .music-image {
+
+        min-height: 580px;
+
+    }
+
+    .music-content {
+
+        padding-inline:
+            clamp(2rem, 5vw, 5rem);
+
+    }
+
+}
+
+
+/* ==========================================================
+   16. SMALL TABLET LAYOUT
+========================================================== */
+
+@media (max-width: 900px) {
+
+    .concept-layout {
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 0.85fr);
+
+        gap: var(--space-8);
+
+    }
+
+    .materials-heading {
+
+        gap: var(--space-8);
+
+    }
+
+    .collection-layout {
+
+        gap: var(--space-8);
+
+    }
+
+    .music-content {
+
+        padding-inline: var(--space-8);
+
+    }
+
+    .music-content .display-heading {
+
+        font-size:
+            clamp(2.6rem, 5vw, 4rem);
+
+    }
+
+    .footer-navigation {
+
+        gap: var(--space-4);
+
+    }
+
+}
+
+
+/* ==========================================================
+   17. MOBILE HERO
+========================================================== */
+
+@media (max-width: 700px) {
+
+    .hero {
+
+        justify-content: flex-end;
+
+        min-height: max(
+            var(--hero-min-height),
+            100svh
+        );
+
+        padding-top:
+            calc(
+                var(--header-height) +
+                var(--space-6)
+            );
+
+        padding-bottom: 145px;
+
+    }
+
+    .hero-overlay {
+
+        background: var(--gradient-hero-mobile);
+
+    }
+
+    .hero-image {
+
+        object-position: center;
+
+    }
+
+    .hero-title {
+
+        max-width: 100%;
+
+        font-size: var(--font-size-hero);
+
+        line-height: 1.04;
+
+        text-wrap: initial;
+
+    }
+
+    .hero-eyebrow {
+
+        margin-bottom: var(--space-5);
+
+        font-size: var(--font-size-caption);
+
+    }
+
+    .hero-description {
+
+        max-width: 350px;
+
+        margin-top: var(--space-5);
+
+        font-size: var(--font-size-base);
+
+    }
+
+    .hero-content > .button {
+
+        min-width: 200px;
+
+        margin-top: var(--space-6);
+
+    }
+
+    .hero-bottom {
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+
+        gap: var(--space-3);
+
+        padding:
+
+            var(--space-4)
+            var(--page-gutter)
+            max(
+                var(--space-4),
+                var(--safe-area-bottom)
+            );
+
+    }
+
+    .hero-location {
+
+        display: none;
+
+    }
+
+    .hero-bottom .scroll-indicator {
+
+        justify-self: start;
+        align-items: flex-start;
+
+        text-align: left;
+
+        font-size: var(--font-size-caption);
+
+    }
+
+    .hero-bottom .scroll-line {
+
+        height: 28px;
+
+    }
+
+    .hero-bottom .sound-toggle {
+
+        align-self: end;
+
+    }
+
+}
+
+
+/* ==========================================================
+   18. MOBILE EDITORIAL LAYOUT
+========================================================== */
+
+@media (max-width: 700px) {
+
+    .concept-layout {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        align-items: start;
+
+        gap: var(--space-10);
+
+    }
+
+    .concept-content {
+
+        max-width: 100%;
+
+    }
+
+    .concept-copy {
+
+        margin-top: var(--space-6);
+
+    }
+
+    .concept-content .text-link {
+
+        margin-top: var(--space-6);
+
+    }
+
+    .concept-image {
+
+        max-width: 100%;
+
+        justify-self: stretch;
+
+    }
+
+    .concept-image img {
+
+        aspect-ratio: 4 / 4.8;
+
+    }
+
+    .interior-section {
+
+        padding-top: var(--space-12);
+
+    }
+
+    .interior-heading {
+
+        align-items: flex-start;
+
+        padding-bottom: var(--space-8);
+
+        text-align: left;
+
+    }
+
+    .interior-heading .section-description {
+
+        margin-top: var(--space-5);
+
+    }
+
+    .interior-gallery {
+
+        min-height: 500px;
+
+        height: min(
+            72svh,
+            650px
+        );
+
+    }
+
+    .gallery-slide figcaption {
+
+        right: var(--page-gutter);
+
+        bottom: 112px;
+
+        left: var(--page-gutter);
+
+        max-width: 100%;
+
+    }
+
+    .gallery-slide figcaption h3 {
+
+        font-size: var(--font-size-heading);
+
+    }
+
+    .gallery-slide figcaption p {
+
+        max-width: 330px;
+
+        font-size: var(--font-size-sm);
+
+    }
+
+    .gallery-overlay {
+
+        background:
+
+            linear-gradient(
+
+                0deg,
+
+                rgba(20, 18, 14, 0.72) 0%,
+
+                rgba(20, 18, 14, 0.24) 45%,
+
+                transparent 70%
+
+            );
+
+    }
+
+    .experience-preview {
+
+        min-height: 620px;
+
+        justify-content: flex-end;
+
+        margin-top: var(--section-spacing);
+
+        padding-top: var(--space-16);
+        padding-bottom: var(--space-12);
+
+    }
+
+    .experience-preview-overlay {
+
+        background:
+
+            linear-gradient(
+
+                0deg,
+
+                rgba(24, 21, 17, 0.78),
+
+                rgba(24, 21, 17, 0.18) 68%,
+
+                transparent
+
+            );
+
+    }
+
+    .experience-preview-content .eyebrow {
+
+        margin-bottom: var(--space-4);
+
+    }
+
+    .experience-preview-content h2 {
+
+        font-size: clamp(3rem, 11vw, 5rem);
+
+    }
+
+    .experience-preview-content > p:not(.eyebrow) {
+
+        margin-top: var(--space-5);
+
+        font-size: var(--font-size-base);
+
+    }
+
+    .experience-preview-content .button {
+
+        margin-top: var(--space-6);
+
+    }
+
+    .materials-heading {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: var(--space-5);
+
+        margin-bottom: var(--space-8);
+
+    }
+
+    .materials-heading .section-description {
+
+        justify-self: start;
+
+        max-width: 100%;
+
+        padding-bottom: 0;
+
+    }
+
+    .material-grid {
+
+        grid-template-columns:
+
+            repeat(2, minmax(0, 1fr));
+
+        column-gap: var(--space-3);
+        row-gap: var(--space-6);
+
+    }
+
+    .collection-layout {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: var(--space-8);
+
+    }
+
+    .collection-image {
+
+        max-width: 100%;
+
+    }
+
+    .collection-content {
+
+        max-width: 100%;
+
+    }
+
+    .collection-content .display-heading {
+
+        margin-bottom: var(--space-6);
+
+    }
+
+    .music-layout {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        min-height: 0;
+
+    }
+
+    .music-image {
+
+        min-height: 0;
+
+        height: auto;
+
+        aspect-ratio: 4 / 5;
+
+    }
+
+    .music-content {
+
+        padding-top: var(--section-spacing);
+        padding-bottom: var(--section-spacing);
+
+        padding-inline: var(--page-gutter);
+
+    }
+
+    .music-content .display-heading {
+
+        font-size: var(--font-size-display);
+
+    }
+
+    .music-content .button {
+
+        margin-top: var(--space-6);
+
+    }
+
+    .location-heading {
+
+        align-items: flex-start;
+
+        margin-bottom: var(--space-8);
+
+        text-align: left;
+
+    }
+
+    .location-heading .section-description {
+
+        margin-top: var(--space-5);
+
+    }
+
+    .location-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        grid-template-rows: auto auto;
+
+        gap: var(--space-3);
+
+        min-height: 0;
+
+    }
+
+    .location-image-large {
+
+        grid-column: 1 / -1;
+
+        grid-row: auto;
+
+        aspect-ratio: 4 / 5;
+
+    }
+
+    .location-image:not(.location-image-large) {
+
+        aspect-ratio: 1 / 1;
+
+    }
+
+    .closing-section {
+
+        min-height: 620px;
+
+    }
+
+    .closing-content h2 {
+
+        font-size:
+            clamp(2.4rem, 8vw, 4rem);
+
+        line-height: 1.12;
+
+    }
+
+    .closing-content .button {
+
+        min-width: 210px;
+
+    }
+
+    .footer-container {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        row-gap: var(--space-8);
+
+    }
+
+    .footer-bottom {
+
+        grid-column: 1;
+
+    }
+
+}
+
+
+/* ==========================================================
+   19. SHORT SCREEN ADJUSTMENTS
+========================================================== */
+
+@media (max-height: 700px) and (min-width: 701px) {
+
+    .hero {
+
+        min-height: 610px;
+
+        padding-top:
+            calc(
+                var(--header-height) +
+                var(--space-5)
+            );
+
+        padding-bottom: 110px;
+
+    }
+
+    .hero-title {
+
+        font-size:
+            clamp(3.2rem, 6.7vw, 6rem);
+
+    }
+
+    .hero-eyebrow {
+
+        margin-bottom: var(--space-4);
+
+    }
+
+    .hero-description {
+
+        margin-top: var(--space-4);
+
+    }
+
+    .hero-content > .button {
+
+        margin-top: var(--space-6);
+
+    }
+
+}
+
+
+/* ==========================================================
+   20. ULTRAWIDE SCREENS
+========================================================== */
+
+@media (min-width: 1900px) {
+
+    .hero-content {
+
+        max-width: var(--container-wide);
+
+    }
+
+    .hero-title {
+
+        max-width: 1400px;
+
+    }
+
+    .hero-description {
+
+        font-size: var(--font-size-lg);
+
+    }
+
+    .experience-preview-content {
+
+        max-width: var(--container-wide);
+
+    }
+
+    .interior-gallery {
+
+        height: 900px;
+
+    }
+
+}
