@@ -1,0 +1,1657 @@
+/* ==========================================================
+   ARKET — A SCANDINAVIAN SUMMER EVENING
+   RESPONSIVE REFINEMENTS
+========================================================== */
+
+
+/* ==========================================================
+   01. GLOBAL OVERFLOW PROTECTION
+========================================================== */
+
+html,
+body {
+
+    width: 100%;
+
+    max-width: 100%;
+
+}
+
+main {
+
+    min-width: 0;
+
+}
+
+.container,
+.container-wide,
+.container-narrow {
+
+    min-width: 0;
+
+}
+
+.concept-layout > *,
+.collection-layout > *,
+.materials-heading > *,
+.music-layout > *,
+.location-grid > *,
+.footer-container > * {
+
+    min-width: 0;
+
+}
+
+.hero-content,
+.experience-preview-content,
+.closing-content {
+
+    min-width: 0;
+
+}
+
+img,
+video,
+picture,
+canvas {
+
+    max-width: 100%;
+
+}
+
+@supports (overflow: clip) {
+
+    body:not(.experience-active):not(.menu-open):not(.is-locked) {
+
+        overflow-x: clip;
+
+    }
+
+}
+
+
+/* ==========================================================
+   02. LARGE DESKTOP
+   1600px and above
+========================================================== */
+
+@media (min-width: 1600px) {
+
+    :root {
+
+        --header-height: 100px;
+
+        --container-width: 1640px;
+
+    }
+
+    .site-brand {
+
+        font-size: 1.65rem;
+
+    }
+
+    .hero-content {
+
+        padding-inline:
+            clamp(5rem, 7vw, 11rem);
+
+    }
+
+    .hero-title {
+
+        max-width: 1220px;
+
+    }
+
+    .hero-description {
+
+        max-width: 520px;
+
+        font-size: 1.2rem;
+
+    }
+
+    .concept-layout {
+
+        gap: clamp(
+            5rem,
+            7vw,
+            9rem
+        );
+
+    }
+
+    .concept-image {
+
+        max-width: 680px;
+
+    }
+
+    .material-grid {
+
+        column-gap: var(--space-6);
+
+        row-gap: var(--space-12);
+
+    }
+
+    .material-caption h3 {
+
+        font-size: var(--font-size-md);
+
+    }
+
+    .material-caption > span {
+
+        font-size: var(--font-size-sm);
+
+    }
+
+    .experience-locations {
+
+        padding:
+
+            var(--space-4)
+            var(--space-5);
+
+    }
+
+    .location-button {
+
+        font-size: var(--font-size-sm);
+
+    }
+
+}
+
+
+/* ==========================================================
+   03. STANDARD DESKTOP
+   1200px — 1599px
+========================================================== */
+
+@media
+    (min-width: 1200px) and
+    (max-width: 1599px) {
+
+    .hero-title {
+
+        max-width: 1080px;
+
+    }
+
+    .concept-layout {
+
+        gap: clamp(4rem, 6vw, 7rem);
+
+    }
+
+    .concept-content .display-heading {
+
+        font-size: clamp(
+            3.2rem,
+            4.8vw,
+            5.4rem
+        );
+
+    }
+
+    .materials-heading .display-heading {
+
+        font-size: clamp(
+            3.2rem,
+            4.8vw,
+            5.6rem
+        );
+
+    }
+
+    .collection-content .display-heading {
+
+        font-size: clamp(
+            3rem,
+            4.7vw,
+            5.4rem
+        );
+
+    }
+
+}
+
+
+/* ==========================================================
+   04. LAPTOP / CHROMEBOOK
+   901px — 1199px
+========================================================== */
+
+@media
+    (min-width: 901px) and
+    (max-width: 1199px) {
+
+    :root {
+
+        --page-gutter: 3.5vw;
+
+        --section-spacing:
+            clamp(4rem, 7vw, 7rem);
+
+        --header-height: 76px;
+
+    }
+
+    .hero-title {
+
+        font-size:
+            clamp(4rem, 7vw, 6.5rem);
+
+    }
+
+    .hero-content {
+
+        padding-inline: 5vw;
+
+    }
+
+    .main-navigation {
+
+        gap: var(--space-5);
+
+    }
+
+    .site-header {
+
+        grid-template-columns:
+
+            minmax(110px, 1fr)
+
+            auto
+
+            minmax(110px, 1fr);
+
+    }
+
+    .hero-description {
+
+        max-width: 420px;
+
+        font-size: var(--font-size-base);
+
+    }
+
+    .concept-layout {
+
+        gap: var(--space-10);
+
+    }
+
+    .concept-content .display-heading {
+
+        font-size:
+            clamp(3rem, 5vw, 4.5rem);
+
+    }
+
+    .concept-copy {
+
+        margin-top: var(--space-6);
+
+    }
+
+    .materials-heading {
+
+        gap: var(--space-10);
+
+    }
+
+    .material-grid {
+
+        gap:
+            var(--space-8)
+            var(--space-4);
+
+    }
+
+    .collection-layout {
+
+        gap: var(--space-10);
+
+    }
+
+    .music-content {
+
+        padding-inline: var(--space-10);
+
+    }
+
+    .music-content .display-heading {
+
+        font-size:
+            clamp(3rem, 4.8vw, 4.5rem);
+
+    }
+
+    .music-image {
+
+        min-height: 620px;
+
+    }
+
+    .experience-toolbar {
+
+        padding-inline: var(--space-1);
+
+    }
+
+    .experience-tool {
+
+        font-size: 0.7rem;
+
+        padding-inline: var(--space-2);
+
+    }
+
+}
+
+
+/* ==========================================================
+   05. TABLETS
+   701px — 900px
+========================================================== */
+
+@media
+    (min-width: 701px) and
+    (max-width: 900px) {
+
+    :root {
+
+        --section-spacing:
+            clamp(4rem, 8vw, 6rem);
+
+        --page-gutter: 2rem;
+
+    }
+
+    .hero {
+
+        min-height: max(750px, 100svh);
+
+    }
+
+    .hero-title {
+
+        font-size:
+            clamp(3.8rem, 8vw, 5.5rem);
+
+    }
+
+    .hero-description {
+
+        max-width: 440px;
+
+        font-size: var(--font-size-base);
+
+    }
+
+    .concept-layout {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: var(--space-10);
+
+    }
+
+    .concept-content {
+
+        max-width: 650px;
+
+    }
+
+    .concept-image {
+
+        max-width: 540px;
+
+        justify-self: end;
+
+    }
+
+    .concept-image img {
+
+        aspect-ratio: 5 / 4;
+
+    }
+
+    .interior-gallery {
+
+        min-height: 520px;
+
+        height: 65vw;
+
+    }
+
+    .experience-preview {
+
+        min-height: 620px;
+
+    }
+
+    .materials-heading {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: var(--space-5);
+
+    }
+
+    .materials-heading .section-description {
+
+        justify-self: start;
+
+        max-width: 580px;
+
+    }
+
+    .material-grid {
+
+        grid-template-columns:
+
+            repeat(3, minmax(0, 1fr));
+
+        gap:
+
+            var(--space-8)
+
+            var(--space-4);
+
+    }
+
+    .material-caption {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: var(--space-1);
+
+    }
+
+    .collection-layout {
+
+        grid-template-columns:
+
+            minmax(0, 1fr)
+
+            minmax(0, 0.9fr);
+
+        gap: var(--space-8);
+
+    }
+
+    .collection-content .display-heading {
+
+        font-size: 3.1rem;
+
+    }
+
+    .collection-content > p:not(.eyebrow) {
+
+        font-size: var(--font-size-sm);
+
+    }
+
+    .music-layout {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+    .music-image {
+
+        min-height: 0;
+
+        height: auto;
+
+        aspect-ratio: 16 / 10;
+
+    }
+
+    .music-content {
+
+        padding-block: var(--space-16);
+
+        padding-inline: var(--page-gutter);
+
+    }
+
+    .music-content > p:not(.eyebrow):not(.audio-status) {
+
+        max-width: 580px;
+
+    }
+
+    .location-grid {
+
+        min-height: 450px;
+
+    }
+
+    .footer-navigation {
+
+        gap:
+
+            var(--space-3)
+
+            var(--space-5);
+
+    }
+
+}
+
+
+/* ==========================================================
+   06. MOBILE TYPOGRAPHY
+========================================================== */
+
+@media (max-width: 700px) {
+
+    body {
+
+        font-size: 1rem;
+
+        line-height: 1.7;
+
+    }
+
+    .hero-title {
+
+        letter-spacing: -0.035em;
+
+    }
+
+    .display-heading {
+
+        letter-spacing: -0.04em;
+
+    }
+
+    .concept-copy,
+    .section-description,
+    .collection-content p {
+
+        font-size: 0.975rem;
+
+    }
+
+    .eyebrow {
+
+        font-size: 0.68rem;
+
+        letter-spacing: 0.12em;
+
+    }
+
+    .text-link {
+
+        min-height: 44px;
+
+    }
+
+    .button {
+
+        font-size: 0.83rem;
+
+    }
+
+}
+
+
+/* ==========================================================
+   07. MOBILE HERO CROPPING
+========================================================== */
+
+@media (max-width: 700px) {
+
+    .hero-image {
+
+        object-position: 50% 48%;
+
+    }
+
+    .hero {
+
+        height: auto;
+
+        min-height: max(
+
+            620px,
+
+            100svh
+
+        );
+
+    }
+
+    .hero-content {
+
+        max-width: 100%;
+
+    }
+
+    .hero-content .button {
+
+        max-width: 100%;
+
+    }
+
+    .hero-description {
+
+        max-width: 340px;
+
+    }
+
+    .hero-bottom {
+
+        align-items: end;
+
+    }
+
+    .hero-bottom .sound-toggle {
+
+        padding-inline: 0;
+
+    }
+
+}
+
+
+/* ==========================================================
+   08. MOBILE IMAGE PROPORTIONS
+========================================================== */
+
+@media (max-width: 700px) {
+
+    .concept-image img {
+
+        aspect-ratio: 4 / 5;
+
+    }
+
+    .gallery-slide img {
+
+        object-position: 50% 50%;
+
+    }
+
+    .gallery-slide:nth-child(2) img {
+
+        object-position: 53% 50%;
+
+    }
+
+    .gallery-slide:nth-child(3) img {
+
+        object-position: 50% 50%;
+
+    }
+
+    .gallery-slide:nth-child(4) img {
+
+        object-position: 54% 50%;
+
+    }
+
+    .experience-preview-media img {
+
+        object-position: 57% 50%;
+
+    }
+
+    .closing-media img {
+
+        object-position: 50% 50%;
+
+    }
+
+    .music-image img {
+
+        object-position: 50% 45%;
+
+    }
+
+}
+
+
+/* ==========================================================
+   09. SMALL MOBILE
+   Up to 380px
+========================================================== */
+
+@media (max-width: 380px) {
+
+    .site-brand {
+
+        font-size: 1.15rem;
+
+    }
+
+    .site-header {
+
+        padding-inline: 1rem;
+
+        gap: var(--space-1);
+
+    }
+
+    .hero {
+
+        min-height: max(
+            590px,
+            100svh
+        );
+
+        padding-bottom: 125px;
+
+    }
+
+    .hero-content {
+
+        padding-top: var(--space-5);
+
+    }
+
+    .hero-title {
+
+        font-size: clamp(
+            2.6rem,
+            10.4vw,
+            3.5rem
+        );
+
+    }
+
+    .hero-description {
+
+        font-size: 0.9rem;
+
+    }
+
+    .hero-eyebrow {
+
+        font-size: 0.62rem;
+
+    }
+
+    .hero-content .button {
+
+        min-width: 190px;
+
+    }
+
+    .interior-gallery {
+
+        min-height: 470px;
+
+    }
+
+    .gallery-slide figcaption h3 {
+
+        font-size: 2rem;
+
+    }
+
+    .material-caption h3 {
+
+        font-size: 0.8rem;
+
+    }
+
+    .material-caption > span {
+
+        font-size: 0.68rem;
+
+    }
+
+    .colour-swatch > span:last-child {
+
+        font-size: 0.67rem;
+
+    }
+
+    .closing-content h2 {
+
+        font-size: 2.25rem;
+
+    }
+
+    .experience-subtitle {
+
+        max-width: 150px;
+
+    }
+
+    .experience-close {
+
+        padding-inline: var(--space-2);
+
+    }
+
+    .experience-close span:first-child {
+
+        font-size: 0.6rem;
+
+    }
+
+    .experience-toolbar {
+
+        padding-inline: 0;
+
+    }
+
+    .experience-tool {
+
+        font-size: 0.6rem;
+
+        gap: 4px;
+
+    }
+
+}
+
+
+/* ==========================================================
+   10. SHORT MOBILE VIEWPORTS
+========================================================== */
+
+@media
+    (max-width: 700px) and
+    (max-height: 700px) {
+
+    .hero {
+
+        min-height: 610px;
+
+        padding-bottom: 118px;
+
+    }
+
+    .hero-title {
+
+        font-size:
+            clamp(2.8rem, 9.8vw, 4.5rem);
+
+    }
+
+    .hero-eyebrow {
+
+        margin-bottom: var(--space-3);
+
+    }
+
+    .hero-description {
+
+        margin-top: var(--space-4);
+
+    }
+
+    .hero-content .button {
+
+        margin-top: var(--space-5);
+
+    }
+
+    .hero-bottom .scroll-line {
+
+        height: 24px;
+
+    }
+
+    .experience-preview {
+
+        min-height: 560px;
+
+    }
+
+    .experience-welcome h2 {
+
+        font-size: clamp(2.5rem, 9vw, 4rem);
+
+    }
+
+}
+
+
+/* ==========================================================
+   11. LANDSCAPE MOBILE
+========================================================== */
+
+@media
+    (max-height: 550px) and
+    (orientation: landscape) {
+
+    .hero {
+
+        min-height: 500px;
+
+        justify-content: center;
+
+        padding-top: 85px;
+        padding-bottom: 80px;
+
+    }
+
+    .hero-title {
+
+        max-width: 720px;
+
+        font-size:
+            clamp(2.7rem, 6vw, 4.5rem);
+
+    }
+
+    .hero-description {
+
+        max-width: 400px;
+
+        margin-top: var(--space-3);
+
+        font-size: var(--font-size-sm);
+
+    }
+
+    .hero-eyebrow {
+
+        margin-bottom: var(--space-3);
+
+    }
+
+    .hero-content .button {
+
+        min-height: 44px;
+
+        margin-top: var(--space-5);
+
+    }
+
+    .hero-bottom .scroll-indicator {
+
+        display: none;
+
+    }
+
+    .hero-bottom {
+
+        display: flex;
+
+        justify-content: flex-end;
+
+    }
+
+    .experience-preview {
+
+        min-height: 500px;
+
+    }
+
+    .experience-header {
+
+        min-height: 54px;
+
+        padding-block: var(--space-2);
+
+    }
+
+    .experience-subtitle {
+
+        display: none;
+
+    }
+
+    .experience-locations {
+
+        top: 65px;
+        bottom: auto;
+
+        transform: none;
+
+    }
+
+    .experience-welcome {
+
+        padding-top: 50px;
+        padding-bottom: 20px;
+
+        gap: var(--space-2);
+
+    }
+
+    .experience-welcome h2 {
+
+        font-size:
+            clamp(2rem, 6vw, 3.5rem);
+
+    }
+
+    .experience-welcome .button {
+
+        margin-top: var(--space-2);
+
+    }
+
+    .experience-info-panel {
+
+        top: 64px;
+
+        right: var(--experience-gutter);
+
+        bottom: 64px;
+
+        left: auto;
+
+        width: min(320px, 46vw);
+
+        max-height: none;
+
+    }
+
+    .experience-map,
+    .experience-settings {
+
+        width: min(340px, 50vw);
+
+        left: auto;
+
+        max-height: 65dvh;
+
+    }
+
+    .mobile-joystick {
+
+        bottom: 20px;
+
+    }
+
+    .mobile-interact {
+
+        bottom: 85px;
+
+    }
+
+    .desktop-controls {
+
+        display: none !important;
+
+    }
+
+}
+
+
+/* ==========================================================
+   12. TOUCH DEVICE OPTIMISATION
+========================================================== */
+
+@media (pointer: coarse) {
+
+    .button,
+    .header-enter-button,
+    .gallery-arrow,
+    .experience-close,
+    .experience-tool,
+    .location-button,
+    .panel-close {
+
+        min-height: 44px;
+
+    }
+
+    .material-image img,
+    .location-image img,
+    .image-frame img {
+
+        transition-property: opacity;
+
+    }
+
+    .material-card:hover .material-image img,
+    .location-image:hover img,
+    .image-frame:hover img {
+
+        transform: none;
+
+    }
+
+    .experience-toolbar,
+    .experience-locations,
+    .experience-close,
+    .interaction-button {
+
+        backdrop-filter: none;
+
+        -webkit-backdrop-filter: none;
+
+    }
+
+}
+
+
+/* ==========================================================
+   13. SAFE AREA PROTECTION
+========================================================== */
+
+@supports (padding: env(safe-area-inset-left)) {
+
+    .site-header {
+
+        padding-left: max(
+
+            var(--page-gutter),
+
+            var(--safe-area-left)
+
+        );
+
+        padding-right: max(
+
+            var(--page-gutter),
+
+            var(--safe-area-right)
+
+        );
+
+    }
+
+    .experience-toolbar {
+
+        margin-bottom: max(
+
+            0px,
+
+            calc(
+                var(--safe-area-bottom) -
+                var(--experience-gutter)
+            )
+
+        );
+
+    }
+
+    .site-footer {
+
+        padding-bottom: max(
+
+            var(--space-8),
+
+            var(--safe-area-bottom)
+
+        );
+
+    }
+
+}
+
+
+/* ==========================================================
+   14. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.experience button:focus-visible,
+.experience select:focus-visible,
+.experience input:focus-visible {
+
+    outline: 2px solid currentColor;
+
+    outline-offset: 3px;
+
+}
+
+.experience-info-panel button:focus-visible,
+.experience-map button:focus-visible {
+
+    outline-color: var(--focus-ring);
+
+}
+
+.experience-ui-light:focus-visible {
+
+    outline-color: var(--color-charcoal);
+
+}
+
+.main-navigation a:focus-visible {
+
+    outline-offset: 4px;
+
+}
+
+
+/* ==========================================================
+   15. HIGH CONTRAST PREFERENCES
+========================================================== */
+
+@media (prefers-contrast: more) {
+
+    .text-secondary,
+    .section-description,
+    .concept-copy,
+    .collection-content p {
+
+        color: var(--text-primary);
+
+    }
+
+    .button-outline {
+
+        border-color: currentColor;
+
+    }
+
+    .hero-overlay {
+
+        background:
+
+            linear-gradient(
+
+                90deg,
+
+                rgba(20, 18, 14, 0.78),
+
+                rgba(20, 18, 14, 0.35)
+
+            );
+
+    }
+
+    .experience-toolbar,
+    .experience-locations,
+    .experience-close,
+    .interaction-button {
+
+        background-color: var(--experience-ui-solid);
+
+        border-color:
+            rgba(255, 255, 255, 0.6);
+
+    }
+
+    .location-button {
+
+        color: var(--experience-ui-text);
+
+    }
+
+    .material-caption {
+
+        border-bottom-color: var(--text-primary);
+
+    }
+
+}
+
+
+/* ==========================================================
+   16. FORCED COLOURS
+========================================================== */
+
+@media (forced-colors: active) {
+
+    .button,
+    .header-enter-button,
+    .gallery-arrow,
+    .experience-close,
+    .experience-toolbar,
+    .experience-locations {
+
+        border: 1px solid ButtonText;
+
+    }
+
+    .color-swatch,
+    .swatch {
+
+        forced-color-adjust: none;
+
+    }
+
+    .location-dot,
+    .sound-waves i {
+
+        background-color: currentColor;
+
+    }
+
+}
+
+
+/* ==========================================================
+   17. PERFORMANCE SETTINGS
+========================================================== */
+
+html[data-performance="low"] .site-header,
+html[data-performance="low"] .experience-toolbar,
+html[data-performance="low"] .experience-locations,
+html[data-performance="low"] .experience-close {
+
+    backdrop-filter: none;
+
+    -webkit-backdrop-filter: none;
+
+}
+
+html[data-performance="low"] .hero-image,
+html[data-performance="low"] .gallery-slide img {
+
+    animation: none;
+
+}
+
+html[data-performance="low"] .material-image img,
+html[data-performance="low"] .location-image img {
+
+    filter: none;
+
+}
+
+html[data-performance="low"] .reveal {
+
+    transition-duration: 400ms;
+
+}
+
+html[data-performance="low"] .experience-tool {
+
+    transition-duration: 100ms;
+
+}
+
+
+/* ==========================================================
+   18. IMAGE LOADING STATES
+========================================================== */
+
+img.is-loading {
+
+    opacity: 0;
+
+}
+
+img.is-loaded {
+
+    opacity: 1;
+
+    transition:
+
+        opacity
+        var(--duration-medium)
+        var(--ease-standard);
+
+}
+
+img.is-unavailable {
+
+    opacity: 0;
+
+}
+
+.hero-media,
+.experience-preview-media,
+.closing-media {
+
+    background-color: var(--color-walnut);
+
+}
+
+.concept-image,
+.collection-image,
+.material-image,
+.location-image {
+
+    background-color: var(--color-linen);
+
+}
+
+
+/* ==========================================================
+   19. EXPERIENCE RESIZE PROTECTION
+========================================================== */
+
+body.experience-active {
+
+    position: fixed;
+
+    top: var(--body-lock-top, 0px);
+
+    right: 0;
+    left: 0;
+
+    width: 100%;
+
+    overflow: hidden;
+
+}
+
+body.experience-active main,
+body.experience-active .site-footer {
+
+    pointer-events: none;
+
+}
+
+body.experience-active .experience {
+
+    pointer-events: auto;
+
+}
+
+.experience {
+
+    overscroll-behavior: none;
+
+}
+
+.experience-viewport {
+
+    contain: layout paint size;
+
+}
+
+.experience canvas {
+
+    user-select: none;
+
+    -webkit-user-select: none;
+
+}
+
+
+/* ==========================================================
+   20. FINAL REDUCED MOTION OVERRIDES
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+
+        scroll-behavior: auto !important;
+
+    }
+
+    .hero-image,
+    .gallery-slide img,
+    .scroll-line::after {
+
+        animation: none !important;
+
+        transform: none !important;
+
+    }
+
+    .hero-eyebrow,
+    .hero-title,
+    .hero-description,
+    .hero-content > .button,
+    .hero-bottom {
+
+        animation: none !important;
+
+        opacity: 1 !important;
+
+        transform: none !important;
+
+    }
+
+    .reveal,
+    .reveal-enabled .reveal {
+
+        opacity: 1 !important;
+
+        transform: none !important;
+
+        transition: none !important;
+
+    }
+
+    .material-image img,
+    .location-image img,
+    .image-frame img {
+
+        transform: none !important;
+
+    }
+
+    .sound-waves i {
+
+        animation: none !important;
+
+    }
+
+}
+
+
+/* ==========================================================
+   21. PRINT REFINEMENTS
+========================================================== */
+
+@media print {
+
+    .hero,
+    .experience-preview,
+    .closing-section {
+
+        min-height: 0;
+
+        height: auto;
+
+        padding-block: 3rem;
+
+        color: #000000;
+
+        background-color: #ffffff;
+
+    }
+
+    .hero-media,
+    .experience-preview-media,
+    .closing-media {
+
+        display: none;
+
+    }
+
+    .hero-description,
+    .hero-eyebrow,
+    .experience-preview-content .eyebrow,
+    .experience-preview-content > p:not(.eyebrow) {
+
+        color: #000000;
+
+    }
+
+    .hero-title,
+    .closing-content h2 {
+
+        font-size: 2.5rem;
+
+        text-shadow: none;
+
+    }
+
+    .hero-bottom {
+
+        display: none;
+
+    }
+
+    .concept-layout,
+    .collection-layout,
+    .music-layout {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 1.5rem;
+
+    }
+
+    .music-section {
+
+        background-color: #ffffff;
+
+        color: #000000;
+
+    }
+
+    .music-image {
+
+        min-height: 0;
+
+        height: 250px;
+
+    }
+
+    .music-content {
+
+        padding: 1rem 0;
+
+    }
+
+    .music-content .eyebrow,
+    .music-content > p:not(.eyebrow):not(.audio-status) {
+
+        color: #000000;
+
+    }
+
+    .music-content .button {
+
+        display: none;
+
+    }
+
+    .interior-gallery {
+
+        height: 350px;
+
+        min-height: 0;
+
+    }
+
+    .location-grid {
+
+        min-height: 300px;
+
+    }
+
+    .material-grid {
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 1rem;
+
+    }
+
+    .site-footer {
+
+        padding-block: 2rem;
+
+    }
+
+}
