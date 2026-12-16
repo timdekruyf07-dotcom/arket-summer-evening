@@ -1,0 +1,1555 @@
+/* ==========================================================
+   ARKET — A SCANDINAVIAN SUMMER EVENING
+   BASE STYLES
+========================================================== */
+
+
+/* ==========================================================
+   01. RESET
+========================================================== */
+
+*,
+*::before,
+*::after {
+
+    box-sizing: border-box;
+
+}
+
+* {
+
+    margin: 0;
+    padding: 0;
+
+}
+
+html {
+
+    width: 100%;
+    min-height: 100%;
+
+    font-size: 16px;
+
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + 32px);
+
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+
+    background-color: var(--background-primary);
+
+}
+
+body {
+
+    width: 100%;
+    min-width: 280px;
+    min-height: 100vh;
+
+    overflow-x: hidden;
+
+    background-color: var(--background-primary);
+    color: var(--text-primary);
+
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+    letter-spacing: var(--tracking-body);
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    font-optical-sizing: auto;
+
+}
+
+body.is-locked,
+body.menu-open,
+body.experience-active {
+
+    overflow: hidden;
+    overscroll-behavior: none;
+
+}
+
+main {
+
+    display: block;
+
+    position: relative;
+
+    width: 100%;
+
+}
+
+section {
+
+    position: relative;
+
+}
+
+header,
+footer,
+nav,
+aside,
+figure,
+article {
+
+    display: block;
+
+}
+
+[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* ==========================================================
+   02. SELECTION
+========================================================== */
+
+::selection {
+
+    color: var(--selection-text);
+    background-color: var(--selection-background);
+
+}
+
+::-moz-selection {
+
+    color: var(--selection-text);
+    background-color: var(--selection-background);
+
+}
+
+
+/* ==========================================================
+   03. SCROLLBAR
+========================================================== */
+
+html {
+
+    scrollbar-width: thin;
+    scrollbar-color:
+        var(--color-taupe)
+        var(--background-primary);
+
+}
+
+::-webkit-scrollbar {
+
+    width: 7px;
+    height: 7px;
+
+}
+
+::-webkit-scrollbar-track {
+
+    background-color: var(--background-primary);
+
+}
+
+::-webkit-scrollbar-thumb {
+
+    background-color: var(--color-taupe);
+    border-radius: var(--radius-pill);
+
+}
+
+::-webkit-scrollbar-thumb:hover {
+
+    background-color: var(--color-oak);
+
+}
+
+
+/* ==========================================================
+   04. TYPOGRAPHY
+========================================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+
+    overflow-wrap: break-word;
+
+}
+
+h1 {
+
+    font-size: var(--font-size-hero);
+
+}
+
+h2 {
+
+    font-size: var(--font-size-display);
+
+}
+
+h3 {
+
+    font-size: var(--font-size-subheading);
+
+}
+
+h4 {
+
+    font-size: var(--font-size-xl);
+
+}
+
+h5 {
+
+    font-size: var(--font-size-lg);
+
+}
+
+h6 {
+
+    font-size: var(--font-size-base);
+
+}
+
+p {
+
+    font-size: inherit;
+    line-height: var(--line-height-body);
+
+    overflow-wrap: break-word;
+
+}
+
+p + p {
+
+    margin-top: var(--space-5);
+
+}
+
+strong,
+b {
+
+    font-weight: var(--font-weight-semibold);
+
+}
+
+em,
+i {
+
+    font-style: italic;
+
+}
+
+small {
+
+    font-size: var(--font-size-xs);
+
+}
+
+blockquote {
+
+    font-family: var(--font-display);
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-regular);
+    font-style: italic;
+    line-height: var(--line-height-heading);
+
+}
+
+hr {
+
+    width: 100%;
+    height: 1px;
+
+    border: 0;
+
+    background-color: var(--border-primary);
+
+}
+
+
+/* ==========================================================
+   05. LINKS
+========================================================== */
+
+a {
+
+    color: inherit;
+
+    text-decoration: none;
+
+    -webkit-tap-highlight-color: transparent;
+
+}
+
+a,
+button {
+
+    touch-action: manipulation;
+
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 5px;
+
+}
+
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+
+    outline: none;
+
+}
+
+
+/* ==========================================================
+   06. BUTTON RESET
+========================================================== */
+
+button,
+input,
+textarea,
+select {
+
+    font: inherit;
+    color: inherit;
+
+}
+
+button {
+
+    display: inline-flex;
+
+    justify-content: center;
+    align-items: center;
+
+    min-width: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: none;
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+}
+
+button:disabled {
+
+    opacity: 0.45;
+
+    cursor: not-allowed;
+
+}
+
+button[aria-disabled="true"] {
+
+    opacity: 0.45;
+
+    cursor: not-allowed;
+
+}
+
+
+/* ==========================================================
+   07. INPUTS AND FORM ELEMENTS
+========================================================== */
+
+input,
+select,
+textarea {
+
+    border-radius: var(--radius-small);
+
+}
+
+input[type="range"] {
+
+    width: 100%;
+
+    accent-color: var(--color-olive);
+
+    cursor: pointer;
+
+}
+
+input[type="checkbox"] {
+
+    width: 17px;
+    height: 17px;
+
+    accent-color: var(--color-olive);
+
+    cursor: pointer;
+
+}
+
+select {
+
+    max-width: 100%;
+
+    padding:
+        var(--space-2)
+        var(--space-3);
+
+    border: 1px solid var(--border-primary);
+
+    background-color: transparent;
+
+}
+
+textarea {
+
+    resize: vertical;
+
+}
+
+
+/* ==========================================================
+   08. IMAGES AND MEDIA
+========================================================== */
+
+img,
+picture,
+video,
+canvas,
+svg {
+
+    display: block;
+
+    max-width: 100%;
+
+}
+
+img {
+
+    width: 100%;
+    height: auto;
+
+    border: 0;
+
+    object-fit: cover;
+
+}
+
+picture {
+
+    width: 100%;
+
+}
+
+video {
+
+    width: 100%;
+    height: auto;
+
+    object-fit: cover;
+
+}
+
+canvas {
+
+    border: 0;
+
+}
+
+figure {
+
+    margin: 0;
+
+}
+
+figcaption {
+
+    color: var(--text-secondary);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+
+}
+
+audio {
+
+    display: none;
+
+}
+
+
+/* ==========================================================
+   09. LISTS
+========================================================== */
+
+ul,
+ol {
+
+    list-style-position: outside;
+
+}
+
+nav ul,
+nav ol {
+
+    list-style: none;
+
+}
+
+
+/* ==========================================================
+   10. CONTAINERS
+========================================================== */
+
+.container {
+
+    width: 100%;
+    max-width: var(--container-width);
+
+    margin-inline: auto;
+
+    padding-inline: var(--page-gutter);
+
+}
+
+.container-wide {
+
+    width: 100%;
+    max-width: var(--container-wide);
+
+    margin-inline: auto;
+
+    padding-inline: var(--page-gutter);
+
+}
+
+.container-narrow {
+
+    width: 100%;
+    max-width: var(--container-narrow);
+
+    margin-inline: auto;
+
+    padding-inline: var(--page-gutter);
+
+}
+
+.section-spacing {
+
+    padding-top: var(--section-spacing);
+    padding-bottom: var(--section-spacing);
+
+}
+
+.section-spacing-small {
+
+    padding-top: var(--section-spacing-small);
+    padding-bottom: var(--section-spacing-small);
+
+}
+
+
+/* ==========================================================
+   11. EDITORIAL TYPOGRAPHY
+========================================================== */
+
+.eyebrow {
+
+    display: block;
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+
+    line-height: 1.5;
+    letter-spacing: var(--tracking-label);
+
+    text-transform: uppercase;
+
+}
+
+.display-heading {
+
+    max-width: 100%;
+
+    margin-top: var(--space-5);
+
+    font-family: var(--font-display);
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-regular);
+
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+
+}
+
+.display-heading em {
+
+    font-weight: var(--font-weight-regular);
+    font-style: italic;
+
+}
+
+.section-description {
+
+    max-width: var(--paragraph-width-narrow);
+
+    color: var(--text-secondary);
+
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+
+}
+
+.lead-text {
+
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-relaxed);
+
+}
+
+.muted-text {
+
+    color: var(--text-muted);
+
+}
+
+.text-center {
+
+    text-align: center;
+
+}
+
+.text-left {
+
+    text-align: left;
+
+}
+
+.text-right {
+
+    text-align: right;
+
+}
+
+.text-light {
+
+    color: var(--text-light);
+
+}
+
+.text-uppercase {
+
+    text-transform: uppercase;
+
+}
+
+
+/* ==========================================================
+   12. BASE BRAND STYLING
+========================================================== */
+
+.site-brand {
+
+    display: inline-flex;
+
+    justify-content: center;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    font-family: var(--font-brand);
+    font-size: 1.5rem;
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1;
+    letter-spacing: var(--tracking-brand);
+
+    white-space: nowrap;
+
+}
+
+
+/* ==========================================================
+   13. IMAGE UTILITIES
+========================================================== */
+
+.image-cover {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+}
+
+.image-contain {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+}
+
+.image-editorial {
+
+    filter: var(--image-filter);
+
+}
+
+.image-fill {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+}
+
+.image-frame {
+
+    position: relative;
+
+    overflow: hidden;
+
+    background-color: var(--color-linen);
+
+}
+
+.image-frame img {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition:
+        transform var(--duration-cinematic)
+        var(--ease-cinematic);
+
+}
+
+@media (hover: hover) {
+
+    .image-frame:hover img {
+
+        transform: scale(var(--image-hover-scale));
+
+    }
+
+}
+
+
+/* ==========================================================
+   14. REVEAL ANIMATIONS
+========================================================== */
+
+/*
+   Elements remain visible if JavaScript is unavailable.
+
+   The JavaScript application enables reveal animations
+   by adding the "reveal-enabled" class to the document.
+*/
+
+.reveal {
+
+    opacity: 1;
+
+    transform: translate3d(0, 0, 0);
+
+}
+
+.reveal-enabled .reveal:not(.is-visible) {
+
+    opacity: 0;
+
+    transform: translate3d(0, 28px, 0);
+
+}
+
+.reveal-enabled .reveal {
+
+    transition:
+
+        opacity
+        var(--duration-reveal)
+        var(--ease-enter),
+
+        transform
+        var(--duration-reveal)
+        var(--ease-enter);
+
+}
+
+.reveal-enabled .reveal.is-visible {
+
+    opacity: 1;
+
+    transform: translate3d(0, 0, 0);
+
+}
+
+.reveal-delay-1 {
+
+    transition-delay: 80ms !important;
+
+}
+
+.reveal-delay-2 {
+
+    transition-delay: 160ms !important;
+
+}
+
+.reveal-delay-3 {
+
+    transition-delay: 240ms !important;
+
+}
+
+.reveal-delay-4 {
+
+    transition-delay: 320ms !important;
+
+}
+
+.reveal-delay-5 {
+
+    transition-delay: 400ms !important;
+
+}
+
+
+/* ==========================================================
+   15. ANIMATION KEYFRAMES
+========================================================== */
+
+@keyframes fade-in {
+
+    from {
+
+        opacity: 0;
+
+    }
+
+    to {
+
+        opacity: 1;
+
+    }
+
+}
+
+@keyframes fade-out {
+
+    from {
+
+        opacity: 1;
+
+    }
+
+    to {
+
+        opacity: 0;
+
+    }
+
+}
+
+@keyframes fade-up {
+
+    from {
+
+        opacity: 0;
+
+        transform: translate3d(0, 24px, 0);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translate3d(0, 0, 0);
+
+    }
+
+}
+
+@keyframes fade-down {
+
+    from {
+
+        opacity: 0;
+
+        transform: translate3d(0, -16px, 0);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translate3d(0, 0, 0);
+
+    }
+
+}
+
+@keyframes slide-in-right {
+
+    from {
+
+        opacity: 0;
+
+        transform: translate3d(32px, 0, 0);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translate3d(0, 0, 0);
+
+    }
+
+}
+
+@keyframes slide-in-left {
+
+    from {
+
+        opacity: 0;
+
+        transform: translate3d(-32px, 0, 0);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translate3d(0, 0, 0);
+
+    }
+
+}
+
+@keyframes cinematic-scale {
+
+    from {
+
+        transform: scale(1);
+
+    }
+
+    to {
+
+        transform: scale(var(--hero-image-scale));
+
+    }
+
+}
+
+@keyframes soft-scale-in {
+
+    from {
+
+        opacity: 0;
+
+        transform: scale(0.985);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: scale(1);
+
+    }
+
+}
+
+@keyframes loader-pulse {
+
+    0%,
+    100% {
+
+        opacity: 0.55;
+
+    }
+
+    50% {
+
+        opacity: 1;
+
+    }
+
+}
+
+@keyframes loading-shimmer {
+
+    from {
+
+        background-position: -200% center;
+
+    }
+
+    to {
+
+        background-position: 200% center;
+
+    }
+
+}
+
+@keyframes scroll-line-motion {
+
+    0% {
+
+        transform: scaleY(0);
+
+        transform-origin: top;
+
+    }
+
+    45% {
+
+        transform: scaleY(1);
+
+        transform-origin: top;
+
+    }
+
+    55% {
+
+        transform: scaleY(1);
+
+        transform-origin: bottom;
+
+    }
+
+    100% {
+
+        transform: scaleY(0);
+
+        transform-origin: bottom;
+
+    }
+
+}
+
+@keyframes sound-wave-motion {
+
+    0%,
+    100% {
+
+        transform: scaleY(0.35);
+
+    }
+
+    50% {
+
+        transform: scaleY(1);
+
+    }
+
+}
+
+@keyframes interaction-pulse {
+
+    0%,
+    100% {
+
+        opacity: 0.65;
+
+        transform: scale(1);
+
+    }
+
+    50% {
+
+        opacity: 1;
+
+        transform: scale(1.12);
+
+    }
+
+}
+
+@keyframes toast-enter {
+
+    from {
+
+        opacity: 0;
+
+        transform: translate3d(0, 16px, 0);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translate3d(0, 0, 0);
+
+    }
+
+}
+
+
+/* ==========================================================
+   16. ACCESSIBILITY
+========================================================== */
+
+.skip-link {
+
+    position: fixed;
+
+    top: 12px;
+    left: 12px;
+
+    z-index: var(--z-skip-link);
+
+    padding:
+        var(--space-3)
+        var(--space-5);
+
+    color: var(--text-light);
+
+    background-color: var(--background-dark);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-sm);
+
+    transform: translateY(-160%);
+
+    transition:
+        transform var(--duration-fast)
+        var(--ease-standard);
+
+}
+
+.skip-link:focus {
+
+    transform: translateY(0);
+
+}
+
+.visually-hidden,
+.sr-only {
+
+    position: absolute !important;
+
+    width: 1px !important;
+    height: 1px !important;
+
+    padding: 0 !important;
+    margin: -1px !important;
+
+    overflow: hidden !important;
+
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+
+    white-space: nowrap !important;
+
+    border: 0 !important;
+
+}
+
+.no-select {
+
+    user-select: none;
+    -webkit-user-select: none;
+
+}
+
+
+/* ==========================================================
+   17. INTERFACE UTILITIES
+========================================================== */
+
+.flex {
+
+    display: flex;
+
+}
+
+.flex-center {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+}
+
+.flex-between {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+}
+
+.grid {
+
+    display: grid;
+
+}
+
+.relative {
+
+    position: relative;
+
+}
+
+.absolute {
+
+    position: absolute;
+
+}
+
+.overflow-hidden {
+
+    overflow: hidden;
+
+}
+
+.pointer-events-none {
+
+    pointer-events: none;
+
+}
+
+.full-width {
+
+    width: 100%;
+
+}
+
+.full-height {
+
+    height: 100%;
+
+}
+
+
+/* ==========================================================
+   18. KEYBOARD LABELS
+========================================================== */
+
+kbd {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+    min-height: 28px;
+
+    padding:
+        var(--space-1)
+        var(--space-2);
+
+    border: 1px solid currentColor;
+    border-radius: var(--radius-small);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+
+    line-height: 1;
+
+}
+
+
+/* ==========================================================
+   19. TOAST NOTIFICATIONS
+========================================================== */
+
+.toast-container {
+
+    position: fixed;
+
+    right: max(
+        var(--space-5),
+        var(--safe-area-right)
+    );
+
+    bottom: max(
+        var(--space-5),
+        var(--safe-area-bottom)
+    );
+
+    z-index: var(--z-toast);
+
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-3);
+
+    width: min(
+        360px,
+        calc(100vw - 40px)
+    );
+
+    pointer-events: none;
+
+}
+
+.toast {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: var(--space-3);
+
+    padding:
+        var(--space-4)
+        var(--space-5);
+
+    border: 1px solid var(--experience-ui-border);
+    border-radius: var(--radius-small);
+
+    background-color: var(--background-dark);
+    color: var(--text-light);
+
+    box-shadow: var(--shadow-medium);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-sm);
+
+    animation:
+        toast-enter
+        var(--duration-normal)
+        var(--ease-enter)
+        both;
+
+    pointer-events: auto;
+
+}
+
+.toast.is-leaving {
+
+    opacity: 0;
+
+    transform: translate3d(0, 10px, 0);
+
+    transition:
+
+        opacity
+        var(--duration-fast)
+        var(--ease-standard),
+
+        transform
+        var(--duration-fast)
+        var(--ease-standard);
+
+}
+
+
+/* ==========================================================
+   20. NOSCRIPT MESSAGE
+========================================================== */
+
+.noscript-message {
+
+    position: fixed;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    z-index: var(--z-toast);
+
+    padding: var(--space-4);
+
+    background-color: var(--background-dark);
+    color: var(--text-light);
+
+    font-size: var(--font-size-sm);
+
+    text-align: center;
+
+}
+
+
+/* ==========================================================
+   21. MOBILE BASE
+========================================================== */
+
+@media (max-width: 700px) {
+
+    html {
+
+        scroll-padding-top:
+            calc(var(--header-height) + 20px);
+
+    }
+
+    .display-heading {
+
+        margin-top: var(--space-4);
+
+    }
+
+    .site-brand {
+
+        font-size: 1.3rem;
+
+    }
+
+    p + p {
+
+        margin-top: var(--space-4);
+
+    }
+
+    .toast-container {
+
+        right: var(--space-4);
+
+        bottom: max(
+            var(--space-4),
+            var(--safe-area-bottom)
+        );
+
+        width: calc(100vw - 32px);
+
+    }
+
+}
+
+
+/* ==========================================================
+   22. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+
+        scroll-behavior: auto;
+
+    }
+
+    *,
+    *::before,
+    *::after {
+
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 1ms !important;
+        transition-delay: 0ms !important;
+
+    }
+
+    .reveal,
+    .reveal-enabled .reveal,
+    .reveal-enabled .reveal:not(.is-visible) {
+
+        opacity: 1 !important;
+
+        transform: none !important;
+
+    }
+
+}
+
+
+/* ==========================================================
+   23. PRINT
+========================================================== */
+
+@media print {
+
+    body {
+
+        background-color: #ffffff;
+        color: #000000;
+
+    }
+
+    .site-header,
+    .site-loader,
+    .experience,
+    .toast-container,
+    .sound-toggle,
+    .menu-toggle,
+    .gallery-controls,
+    [data-enter-experience] {
+
+        display: none !important;
+
+    }
+
+    .reveal {
+
+        opacity: 1 !important;
+
+        transform: none !important;
+
+    }
+
+    img {
+
+        break-inside: avoid;
+
+    }
+
+    h1,
+    h2,
+    h3 {
+
+        break-after: avoid;
+
+    }
+
+    .section-spacing {
+
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+
+    }
+
+}
