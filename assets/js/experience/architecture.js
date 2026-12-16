@@ -3393,7 +3393,7 @@ export class StoreArchitecture {
 
         );
 
-        this groupsPlaceholder(sign);
+       this.groups.signage.add(sign);
 
         this.materials.loadedTextures.add(
 
