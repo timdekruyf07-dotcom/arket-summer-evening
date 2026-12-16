@@ -1,0 +1,2285 @@
+/* ==========================================================
+   ARKET — A SCANDINAVIAN SUMMER EVENING
+   VIRTUAL EXPERIENCE INTERFACE
+========================================================== */
+
+
+/* ==========================================================
+   01. EXPERIENCE ROOT
+========================================================== */
+
+.experience {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: var(--z-experience);
+
+    width: 100%;
+    height: 100%;
+
+    height: 100dvh;
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+    background-color: var(--experience-background);
+
+    color: var(--experience-ui-text);
+
+    font-family: var(--font-interface);
+
+    -webkit-tap-highlight-color: transparent;
+
+}
+
+.experience.is-open {
+
+    animation:
+
+        fade-in
+        var(--duration-medium)
+        var(--ease-standard)
+        both;
+
+}
+
+.experience:focus {
+
+    outline: none;
+
+}
+
+.experience:fullscreen {
+
+    width: 100%;
+    height: 100%;
+
+}
+
+.experience::-webkit-scrollbar {
+
+    display: none;
+
+}
+
+
+/* ==========================================================
+   02. 3D VIEWPORT
+========================================================== */
+
+.experience-viewport {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: var(--z-experience-canvas);
+
+    overflow: hidden;
+
+    background-color: var(--experience-background);
+
+}
+
+#experience-canvas {
+
+    display: block;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: none;
+
+    touch-action: none;
+
+    outline: none;
+
+}
+
+.experience.is-exploring #experience-canvas {
+
+    cursor: grab;
+
+}
+
+.experience.is-dragging #experience-canvas {
+
+    cursor: grabbing;
+
+}
+
+.experience.is-pointer-locked #experience-canvas {
+
+    cursor: none;
+
+}
+
+
+/* ==========================================================
+   03. CINEMATIC INTERFACE GRADIENTS
+========================================================== */
+
+.experience::before {
+
+    position: absolute;
+
+    top: 0;
+    right: 0;
+    left: 0;
+
+    z-index: 2;
+
+    height: 160px;
+
+    background:
+
+        linear-gradient(
+
+            to bottom,
+
+            rgba(18, 19, 15, 0.48),
+
+            rgba(18, 19, 15, 0.12) 65%,
+
+            transparent
+
+        );
+
+    content: "";
+
+    pointer-events: none;
+
+}
+
+.experience::after {
+
+    position: absolute;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    z-index: 2;
+
+    height: 180px;
+
+    background:
+
+        linear-gradient(
+
+            to top,
+
+            rgba(18, 19, 15, 0.48),
+
+            rgba(18, 19, 15, 0.08) 65%,
+
+            transparent
+
+        );
+
+    content: "";
+
+    pointer-events: none;
+
+}
+
+.experience.is-clean-view::before,
+.experience.is-clean-view::after {
+
+    opacity: 0;
+
+}
+
+
+/* ==========================================================
+   04. EXPERIENCE LOADING SCREEN
+========================================================== */
+
+.experience-loading {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: var(--z-experience-loading);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: var(--space-6);
+
+    background-color: var(--background-primary);
+
+    color: var(--text-primary);
+
+    transition:
+
+        opacity
+        var(--duration-slow)
+        var(--ease-enter),
+
+        visibility
+        var(--duration-slow);
+
+}
+
+.experience-loading.is-complete {
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+}
+
+.experience-loading-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    width: min(440px, 100%);
+
+    text-align: center;
+
+}
+
+.experience-loading-brand {
+
+    margin-bottom: var(--space-12);
+
+    font-family: var(--font-brand);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1;
+    letter-spacing: 0.19em;
+
+}
+
+.experience-loading-content h2 {
+
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+
+    font-weight: var(--font-weight-regular);
+
+    line-height: 1.15;
+
+}
+
+.experience-progress {
+
+    position: relative;
+
+    width: 100%;
+    height: 2px;
+
+    margin-top: var(--space-8);
+
+    overflow: hidden;
+
+    background-color: var(--color-loading-track);
+
+}
+
+.experience-progress span {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    background-color: var(--color-olive-dark);
+
+    transform: scaleX(0);
+
+    transform-origin: left center;
+
+    transition:
+
+        transform
+        var(--duration-medium)
+        var(--ease-cinematic);
+
+}
+
+#experience-loading-status {
+
+    margin-top: var(--space-5);
+
+    color: var(--text-secondary);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-sm);
+
+    line-height: 1.6;
+
+}
+
+#experience-percentage {
+
+    display: block;
+
+    margin-top: var(--space-2);
+
+    color: var(--text-secondary);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* ==========================================================
+   05. EXPERIENCE HEADER
+========================================================== */
+
+.experience-header {
+
+    position: absolute;
+
+    top: 0;
+    right: 0;
+    left: 0;
+
+    z-index: calc(
+        var(--z-experience-interface) + 1
+    );
+
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: var(--space-5);
+
+    min-height: var(--experience-header-height);
+
+    padding:
+
+        max(
+            var(--space-5),
+            var(--safe-area-top)
+        )
+
+        max(
+            var(--experience-gutter),
+            var(--safe-area-right)
+        )
+
+        var(--space-5)
+
+        max(
+            var(--experience-gutter),
+            var(--safe-area-left)
+        );
+
+    color: var(--experience-ui-text);
+
+    pointer-events: none;
+
+}
+
+.experience-header > * {
+
+    pointer-events: auto;
+
+}
+
+/* Keep the exit available during asset loading. */
+
+.experience:has(.experience-loading:not(.is-complete):not([hidden]))
+.experience-header {
+
+    z-index: calc(
+        var(--z-experience-loading) + 1
+    );
+
+    color: var(--text-primary);
+
+}
+
+.experience:has(.experience-loading:not(.is-complete):not([hidden]))
+.experience-close {
+
+    background-color: transparent;
+
+    border-color: var(--border-primary);
+
+    color: var(--text-primary);
+
+}
+
+
+/* ==========================================================
+   06. EXPERIENCE IDENTITY
+========================================================== */
+
+.experience-identity {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: var(--space-2);
+
+    min-width: 0;
+
+}
+
+.experience-brand {
+
+    display: block;
+
+    font-family: var(--font-brand);
+    font-size: clamp(1.3rem, 2vw, 1.75rem);
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1;
+
+    letter-spacing: 0.18em;
+
+}
+
+.experience-subtitle {
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+
+    line-height: 1.5;
+
+    opacity: 0.8;
+
+}
+
+
+/* ==========================================================
+   07. EXIT EXPERIENCE BUTTON
+========================================================== */
+
+.experience-close {
+
+    display: inline-flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: var(--space-5);
+
+    min-height: var(--touch-target);
+
+    padding:
+
+        var(--space-2)
+        var(--space-4);
+
+    border: 1px solid var(--experience-ui-border);
+
+    background-color:
+        var(--experience-ui-background);
+
+    color: var(--experience-ui-text);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+
+    line-height: 1.4;
+
+    white-space: nowrap;
+
+    transition:
+
+        background-color
+        var(--duration-normal)
+        var(--ease-standard),
+
+        color
+        var(--duration-normal)
+        var(--ease-standard);
+
+}
+
+.experience-close span:last-child {
+
+    font-size: 1.5rem;
+    font-weight: var(--font-weight-light);
+
+    line-height: 1;
+
+}
+
+@media (hover: hover) {
+
+    .experience-close:hover {
+
+        background-color: var(--color-warm-white);
+
+        color: var(--color-charcoal);
+
+    }
+
+}
+
+
+/* ==========================================================
+   08. EXPERIENCE WELCOME
+========================================================== */
+
+.experience-welcome {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: var(--z-experience-welcome);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--space-5);
+
+    padding:
+
+        calc(var(--experience-header-height) + 20px)
+
+        var(--experience-gutter)
+
+        var(--space-16);
+
+    background-color:
+        rgba(25, 26, 20, 0.28);
+
+    color: var(--experience-ui-text);
+
+    text-align: center;
+
+    transition:
+
+        opacity
+        var(--duration-medium)
+        var(--ease-enter);
+
+}
+
+.experience-welcome .eyebrow {
+
+    color: var(--experience-ui-muted);
+
+}
+
+.experience-welcome h2 {
+
+    font-family: var(--font-display);
+
+    font-size:
+        clamp(3rem, 7vw, 7rem);
+
+    font-weight: var(--font-weight-regular);
+
+    line-height: 1.05;
+
+    letter-spacing: var(--tracking-display);
+
+    text-shadow: var(--shadow-text);
+
+}
+
+.experience-welcome > p:not(.eyebrow) {
+
+    max-width: 420px;
+
+    color:
+        rgba(255, 255, 255, 0.88);
+
+    font-family: var(--font-body);
+    font-size: var(--font-size-md);
+
+    line-height: 1.75;
+
+}
+
+.experience-welcome .button {
+
+    min-width: 220px;
+
+    margin-top: var(--space-3);
+
+}
+
+.experience-welcome.is-dismissed {
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+}
+
+.experience:has(.experience-welcome:not([hidden]):not(.is-dismissed))
+.experience-header {
+
+    z-index: calc(
+        var(--z-experience-welcome) + 1
+    );
+
+}
+
+.experience:focus-within .experience-welcome {
+
+    outline: none;
+
+}
+
+
+/* ==========================================================
+   09. CROSSHAIR
+========================================================== */
+
+.experience-crosshair {
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    z-index: var(--z-experience-interface);
+
+    width: 22px;
+    height: 22px;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    transform:
+        translate(-50%, -50%);
+
+    pointer-events: none;
+
+}
+
+.experience-crosshair span {
+
+    display: block;
+
+    width: var(--experience-crosshair-size);
+    height: var(--experience-crosshair-size);
+
+    border-radius: var(--radius-circle);
+
+    background-color:
+        rgba(255, 255, 255, 0.86);
+
+    box-shadow:
+        0 0 4px rgba(0, 0, 0, 0.5);
+
+    transition:
+
+        transform
+        var(--duration-fast)
+        var(--ease-enter);
+
+}
+
+.experience-crosshair.is-interactive span {
+
+    transform: scale(1.6);
+
+    background-color: var(--experience-highlight);
+
+}
+
+
+/* ==========================================================
+   10. INTERACTION PROMPT
+========================================================== */
+
+.interaction-prompt {
+
+    position: absolute;
+
+    top: calc(50% + 45px);
+    left: 50%;
+
+    z-index: var(--z-experience-interface);
+
+    max-width: calc(100% - 32px);
+
+    transform:
+        translateX(-50%);
+
+}
+
+.interaction-button {
+
+    display: inline-flex;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: var(--space-3);
+
+    min-height: 46px;
+
+    padding:
+
+        var(--space-2)
+        var(--space-4);
+
+    border: 1px solid var(--experience-ui-border);
+
+    background-color:
+        var(--experience-ui-background);
+
+    color: var(--experience-ui-text);
+
+    font-size: var(--font-size-sm);
+
+    line-height: 1.4;
+
+    animation:
+
+        fade-in
+        var(--duration-fast)
+        var(--ease-standard)
+        both;
+
+}
+
+.interaction-button kbd {
+
+    min-width: 25px;
+    min-height: 25px;
+
+    border-color:
+        rgba(255, 255, 255, 0.5);
+
+}
+
+@media (hover: hover) {
+
+    .interaction-button:hover {
+
+        background-color: var(--experience-ui-solid);
+
+    }
+
+}
+
+
+/* ==========================================================
+   11. STORE LOCATION NAVIGATION
+========================================================== */
+
+.experience-locations {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: max(
+
+        var(--experience-gutter),
+        var(--safe-area-left)
+
+    );
+
+    z-index: var(--z-experience-interface);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: var(--space-1);
+
+    max-width: 185px;
+
+    padding:
+
+        var(--space-3)
+        var(--space-4);
+
+    border: 1px solid var(--experience-ui-border);
+
+    background-color:
+        var(--experience-ui-background);
+
+    transform:
+        translateY(-50%);
+
+}
+
+.location-button {
+
+    display: flex;
+
+    justify-content: flex-start;
+    align-items: center;
+
+    gap: var(--space-3);
+
+    width: 100%;
+
+    min-height: var(--touch-target);
+
+    padding:
+        var(--space-2)
+        var(--space-2);
+
+    color: var(--experience-ui-muted);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+
+    line-height: 1.4;
+
+    text-align: left;
+
+    white-space: nowrap;
+
+    transition:
+
+        color
+        var(--duration-normal)
+        var(--ease-standard);
+
+}
+
+.location-dot {
+
+    display: block;
+
+    width: 6px;
+    height: 6px;
+
+    flex-shrink: 0;
+
+    border: 1px solid currentColor;
+
+    border-radius: var(--radius-circle);
+
+    transition:
+
+        background-color
+        var(--duration-fast)
+        var(--ease-standard);
+
+}
+
+.location-button.is-active,
+.location-button[aria-current="location"] {
+
+    color: var(--experience-ui-text);
+
+}
+
+.location-button.is-active .location-dot,
+.location-button[aria-current="location"] .location-dot {
+
+    background-color: var(--experience-highlight);
+
+    border-color: var(--experience-highlight);
+
+}
+
+@media (hover: hover) {
+
+    .location-button:hover {
+
+        color: var(--experience-ui-text);
+
+    }
+
+}
+
+
+/* ==========================================================
+   12. EXPERIENCE TOOLBAR
+========================================================== */
+
+.experience-toolbar {
+
+    position: absolute;
+
+    right: max(
+
+        var(--experience-gutter),
+        var(--safe-area-right)
+
+    );
+
+    bottom: max(
+
+        var(--experience-gutter),
+        var(--safe-area-bottom)
+
+    );
+
+    z-index: var(--z-experience-interface);
+
+    display: flex;
+
+    align-items: center;
+
+    min-height: var(--experience-toolbar-height);
+
+    padding-inline: var(--space-2);
+
+    border: 1px solid var(--experience-ui-border);
+
+    background-color:
+        var(--experience-ui-background);
+
+}
+
+.experience-tool {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--space-2);
+
+    min-height: 48px;
+
+    padding:
+
+        var(--space-2)
+        var(--space-3);
+
+    color: var(--experience-ui-text);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+
+    line-height: 1.4;
+
+    white-space: nowrap;
+
+    transition:
+
+        background-color
+        var(--duration-fast)
+        var(--ease-standard);
+
+}
+
+.experience-tool > span[aria-hidden="true"] {
+
+    font-size: 1rem;
+
+}
+
+.experience-tool .sound-waves {
+
+    width: 19px;
+
+}
+
+.experience-tool[aria-expanded="true"] {
+
+    background-color:
+        var(--experience-ui-hover);
+
+}
+
+@media (hover: hover) {
+
+    .experience-tool:hover {
+
+        background-color:
+            var(--experience-ui-hover);
+
+    }
+
+}
+
+
+/* ==========================================================
+   13. DESKTOP CONTROLS
+========================================================== */
+
+.desktop-controls {
+
+    position: absolute;
+
+    bottom: max(
+
+        var(--experience-gutter),
+        var(--safe-area-bottom)
+
+    );
+
+    left: max(
+
+        var(--experience-gutter),
+        var(--safe-area-left)
+
+    );
+
+    z-index: var(--z-experience-interface);
+
+    display: flex;
+
+    align-items: center;
+
+    gap: var(--space-4);
+
+    color: var(--experience-ui-text);
+
+    opacity: 0.9;
+
+    pointer-events: none;
+
+}
+
+.keyboard-controls {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 4px;
+
+}
+
+.keyboard-row {
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 4px;
+
+}
+
+.keyboard-row kbd {
+
+    width: 27px;
+    height: 27px;
+
+    padding: 0;
+
+    border-color:
+        rgba(255, 255, 255, 0.37);
+
+    background-color:
+        rgba(20, 21, 17, 0.24);
+
+    font-size: 0.65rem;
+
+}
+
+.controls-description {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 3px;
+
+    color: var(--experience-ui-muted);
+
+    font-size: var(--font-size-caption);
+
+    line-height: 1.5;
+
+}
+
+
+/* ==========================================================
+   14. INFORMATION PANEL
+========================================================== */
+
+.experience-info-panel {
+
+    position: absolute;
+
+    top: calc(
+        var(--experience-header-height) +
+        var(--space-5)
+    );
+
+    right: max(
+
+        var(--experience-gutter),
+        var(--safe-area-right)
+
+    );
+
+    z-index: var(--z-experience-panel);
+
+    width: min(
+
+        var(--experience-panel-width),
+
+        calc(100% - var(--experience-gutter) * 2)
+
+    );
+
+    max-height: calc(
+
+        100% -
+        var(--experience-header-height) -
+        var(--experience-toolbar-height) -
+        var(--space-16)
+
+    );
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    background-color: var(--background-primary);
+
+    color: var(--text-primary);
+
+    box-shadow: var(--shadow-panel);
+
+    animation:
+
+        slide-in-right
+        var(--duration-medium)
+        var(--ease-enter)
+        both;
+
+}
+
+.experience-info-panel > .panel-close {
+
+    position: absolute;
+
+    top: var(--space-3);
+    right: var(--space-3);
+
+    z-index: 1;
+
+    width: 38px;
+    height: 38px;
+
+    background-color:
+        rgba(242, 239, 229, 0.94);
+
+    color: var(--text-primary);
+
+}
+
+#info-image {
+
+    width: 100%;
+
+    aspect-ratio: 4 / 3;
+
+    object-fit: cover;
+
+    background-color: var(--color-linen);
+
+}
+
+.info-panel-content {
+
+    padding: var(--space-6);
+
+}
+
+.info-panel-content .eyebrow {
+
+    margin-bottom: var(--space-3);
+
+    color: var(--text-secondary);
+
+    font-size: var(--font-size-caption);
+
+}
+
+.info-panel-content h2 {
+
+    margin-bottom: var(--space-4);
+
+    font-family: var(--font-display);
+    font-size: 2rem;
+
+    font-weight: var(--font-weight-regular);
+
+    line-height: 1.15;
+
+}
+
+.info-panel-content > p:not(.eyebrow) {
+
+    color: var(--text-secondary);
+
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+
+    line-height: 1.75;
+
+}
+
+
+/* ==========================================================
+   15. FLOOR PLAN PANEL
+========================================================== */
+
+.experience-map {
+
+    position: absolute;
+
+    right: max(
+
+        var(--experience-gutter),
+        var(--safe-area-right)
+
+    );
+
+    bottom: calc(
+
+        max(
+            var(--experience-gutter),
+            var(--safe-area-bottom)
+        ) +
+
+        var(--experience-toolbar-height) +
+
+        var(--space-4)
+
+    );
+
+    z-index: var(--z-experience-panel);
+
+    width: min(
+
+        var(--experience-map-width),
+
+        calc(
+            100% -
+            var(--experience-gutter) * 2
+        )
+
+    );
+
+    max-height: calc(
+
+        100% -
+        var(--experience-header-height) -
+        var(--experience-toolbar-height) -
+        var(--space-12)
+
+    );
+
+    padding: var(--space-5);
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    background-color: var(--background-primary);
+
+    color: var(--text-primary);
+
+    box-shadow: var(--shadow-panel);
+
+    animation:
+
+        fade-up
+        var(--duration-normal)
+        var(--ease-enter)
+        both;
+
+}
+
+.experience-map .panel-header {
+
+    margin-bottom: var(--space-3);
+
+}
+
+#map-canvas {
+
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    max-width: 100%;
+
+    background-color: var(--map-background);
+
+}
+
+.map-legend {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: center;
+
+    gap: var(--space-3);
+
+    margin-top: var(--space-4);
+
+}
+
+.map-legend > span {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: var(--space-2);
+
+    color: var(--text-secondary);
+
+    font-size: var(--font-size-xs);
+
+}
+
+.map-player-marker {
+
+    display: block;
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: var(--radius-circle);
+
+    background-color: var(--map-player);
+
+}
+
+
+/* ==========================================================
+   16. SETTINGS PANEL
+========================================================== */
+
+.experience-settings {
+
+    position: absolute;
+
+    right: max(
+
+        var(--experience-gutter),
+        var(--safe-area-right)
+
+    );
+
+    bottom: calc(
+
+        max(
+            var(--experience-gutter),
+            var(--safe-area-bottom)
+        ) +
+
+        var(--experience-toolbar-height) +
+
+        var(--space-4)
+
+    );
+
+    z-index: var(--z-experience-panel);
+
+    width: min(
+
+        360px,
+
+        calc(
+            100% -
+            var(--experience-gutter) * 2
+        )
+
+    );
+
+    max-height: calc(
+
+        100% -
+        var(--experience-header-height) -
+        var(--experience-toolbar-height) -
+        var(--space-12)
+
+    );
+
+    padding: var(--space-5);
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    border: 1px solid var(--experience-ui-border);
+
+    background-color: var(--experience-ui-solid);
+
+    color: var(--experience-ui-text);
+
+    box-shadow: var(--shadow-panel);
+
+    animation:
+
+        fade-up
+        var(--duration-normal)
+        var(--ease-enter)
+        both;
+
+}
+
+.experience-settings .panel-header {
+
+    margin-bottom: var(--space-2);
+
+}
+
+.experience-settings > .button {
+
+    width: 100%;
+
+    min-height: 44px;
+
+    justify-content: center;
+
+    margin-top: var(--space-4);
+
+    border-color: var(--experience-ui-border);
+
+    color: var(--experience-ui-text);
+
+    font-size: var(--font-size-xs);
+
+}
+
+@media (hover: hover) {
+
+    .experience-settings > .button:hover {
+
+        background-color: var(--experience-ui-text);
+
+        color: var(--experience-ui-solid);
+
+        border-color: var(--experience-ui-text);
+
+    }
+
+}
+
+
+/* ==========================================================
+   17. MOBILE CONTROL LAYOUT
+========================================================== */
+
+.mobile-controls {
+
+    position: absolute;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    z-index: var(--z-experience-interface);
+
+    pointer-events: none;
+
+}
+
+.mobile-controls > * {
+
+    pointer-events: auto;
+
+}
+
+.mobile-joystick {
+
+    position: absolute;
+
+    bottom: calc(
+
+        max(
+            var(--experience-gutter),
+            var(--safe-area-bottom)
+        ) +
+
+        65px
+
+    );
+
+    left: max(
+
+        var(--experience-gutter),
+        var(--safe-area-left)
+
+    );
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    width: var(--experience-joystick-size);
+    height: var(--experience-joystick-size);
+
+    border: 1px solid
+        rgba(255, 255, 255, 0.28);
+
+    border-radius: var(--radius-circle);
+
+    background-color:
+        rgba(26, 27, 21, 0.2);
+
+    touch-action: none;
+
+    user-select: none;
+
+    -webkit-user-select: none;
+
+    -webkit-touch-callout: none;
+
+}
+
+.joystick-thumb {
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: var(--experience-joystick-thumb-size);
+    height: var(--experience-joystick-thumb-size);
+
+    border: 1px solid
+        rgba(255, 255, 255, 0.42);
+
+    border-radius: var(--radius-circle);
+
+    background-color:
+        rgba(255, 255, 255, 0.18);
+
+    transform:
+        translate(-50%, -50%);
+
+    pointer-events: none;
+
+}
+
+.mobile-joystick.is-active {
+
+    background-color:
+        rgba(26, 27, 21, 0.34);
+
+}
+
+.mobile-interact {
+
+    position: absolute;
+
+    right: max(
+
+        var(--experience-gutter),
+        var(--safe-area-right)
+
+    );
+
+    bottom: calc(
+
+        max(
+            var(--experience-gutter),
+            var(--safe-area-bottom)
+        ) +
+
+        75px
+
+    );
+
+    min-height: var(--touch-target);
+
+    padding:
+
+        var(--space-3)
+        var(--space-5);
+
+    border: 1px solid var(--experience-ui-border);
+
+    border-radius: var(--radius-pill);
+
+    background-color:
+        var(--experience-ui-background);
+
+    color: var(--experience-ui-text);
+
+    font-family: var(--font-interface);
+    font-size: var(--font-size-xs);
+
+}
+
+.mobile-interact:active {
+
+    background-color: var(--experience-ui-solid);
+
+}
+
+
+/* ==========================================================
+   18. FALLBACK EXPERIENCE
+========================================================== */
+
+.experience-fallback {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: calc(
+        var(--z-experience-loading) + 2
+    );
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    padding: var(--space-8);
+
+    overflow-y: auto;
+
+    background-color: var(--color-olive-dark);
+
+    color: var(--text-light);
+
+}
+
+.fallback-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    max-width: 580px;
+
+    text-align: center;
+
+}
+
+.fallback-content h2 {
+
+    font-family: var(--font-display);
+
+    font-size:
+        clamp(2.5rem, 6vw, 5rem);
+
+    line-height: 1.1;
+
+}
+
+.fallback-content p {
+
+    max-width: 440px;
+
+    margin-top: var(--space-6);
+
+    color: var(--text-light-muted);
+
+    font-family: var(--font-body);
+
+    line-height: 1.8;
+
+}
+
+.fallback-content .button {
+
+    margin-top: var(--space-8);
+
+}
+
+
+/* ==========================================================
+   19. INTERFACE VISIBILITY
+========================================================== */
+
+/*
+   Controls are displayed after the visitor has
+   started exploring the virtual environment.
+*/
+
+.experience:not(.is-exploring) .experience-locations,
+.experience:not(.is-exploring) .experience-toolbar,
+.experience:not(.is-exploring) .desktop-controls,
+.experience:not(.is-exploring) .mobile-controls,
+.experience:not(.is-exploring) .experience-crosshair,
+.experience:not(.is-exploring) .interaction-prompt {
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+}
+
+.experience.is-exploring .experience-locations,
+.experience.is-exploring .experience-toolbar {
+
+    animation:
+
+        fade-in
+        var(--duration-medium)
+        var(--ease-standard)
+        both;
+
+}
+
+.experience.is-clean-view .experience-header,
+.experience.is-clean-view .experience-toolbar,
+.experience.is-clean-view .experience-locations,
+.experience.is-clean-view .desktop-controls,
+.experience.is-clean-view .mobile-controls,
+.experience.is-clean-view .experience-crosshair,
+.experience.is-clean-view .interaction-prompt {
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+}
+
+/* Keep exit and settings available by keyboard. */
+
+.experience.is-clean-view:focus-within .experience-header,
+.experience.is-clean-view:focus-within .experience-toolbar {
+
+    opacity: 1;
+
+    visibility: visible;
+
+    pointer-events: auto;
+
+}
+
+
+/* ==========================================================
+   20. GLASS EFFECTS
+========================================================== */
+
+/*
+   Blur is optional because the 3D renderer should
+   have priority over expensive interface effects.
+*/
+
+@supports (
+    (backdrop-filter: blur(8px)) or
+    (-webkit-backdrop-filter: blur(8px))
+) {
+
+    @media (min-width: 901px) {
+
+        .experience-close,
+        .experience-toolbar,
+        .experience-locations,
+        .interaction-button {
+
+            backdrop-filter: blur(8px);
+
+            -webkit-backdrop-filter: blur(8px);
+
+        }
+
+    }
+
+}
+
+.experience.is-low-quality .experience-close,
+.experience.is-low-quality .experience-toolbar,
+.experience.is-low-quality .experience-locations,
+.experience.is-low-quality .interaction-button {
+
+    backdrop-filter: none;
+
+    -webkit-backdrop-filter: none;
+
+}
+
+
+/* ==========================================================
+   21. TABLET EXPERIENCE
+========================================================== */
+
+@media (max-width: 1100px) {
+
+    .experience-locations {
+
+        padding:
+            var(--space-2)
+            var(--space-3);
+
+    }
+
+    .location-button {
+
+        font-size: 0.7rem;
+
+    }
+
+    .experience-tool {
+
+        padding-inline: var(--space-2);
+
+        font-size: 0.7rem;
+
+    }
+
+    .experience-toolbar {
+
+        min-height: 56px;
+
+    }
+
+}
+
+
+/* ==========================================================
+   22. MOBILE EXPERIENCE
+========================================================== */
+
+@media (max-width: 700px) {
+
+    .experience-header {
+
+        min-height: var(--experience-header-height);
+
+        padding:
+
+            max(
+                var(--space-3),
+                var(--safe-area-top)
+            )
+
+            max(
+                var(--experience-gutter),
+                var(--safe-area-right)
+            )
+
+            var(--space-3)
+
+            max(
+                var(--experience-gutter),
+                var(--safe-area-left)
+            );
+
+    }
+
+    .experience-brand {
+
+        font-size: 1.15rem;
+
+    }
+
+    .experience-subtitle {
+
+        max-width: 190px;
+
+        font-size: 0.6rem;
+
+    }
+
+    .experience-close {
+
+        gap: var(--space-2);
+
+        min-height: 44px;
+
+        padding-inline: var(--space-3);
+
+        font-size: 0.65rem;
+
+    }
+
+    .experience-close span:last-child {
+
+        font-size: 1.2rem;
+
+    }
+
+    .experience-welcome {
+
+        gap: var(--space-4);
+
+    }
+
+    .experience-welcome h2 {
+
+        font-size: clamp(2.8rem, 10vw, 4.5rem);
+
+    }
+
+    .experience-welcome > p:not(.eyebrow) {
+
+        max-width: 330px;
+
+        font-size: var(--font-size-base);
+
+    }
+
+    .experience-locations {
+
+        top: calc(
+
+            var(--experience-header-height) +
+
+            var(--space-2)
+
+        );
+
+        right: var(--experience-gutter);
+        left: var(--experience-gutter);
+
+        flex-direction: row;
+
+        align-items: center;
+
+        gap: var(--space-1);
+
+        max-width: none;
+
+        padding:
+            var(--space-1)
+            var(--space-2);
+
+        overflow-x: auto;
+
+        scrollbar-width: none;
+
+        transform: none;
+
+    }
+
+    .experience-locations::-webkit-scrollbar {
+
+        display: none;
+
+    }
+
+    .location-button {
+
+        width: auto;
+
+        flex-shrink: 0;
+
+        gap: var(--space-2);
+
+        min-height: 44px;
+
+        padding:
+            var(--space-2)
+            var(--space-3);
+
+        font-size: 0.65rem;
+
+    }
+
+    .experience-toolbar {
+
+        right: var(--experience-gutter);
+        left: var(--experience-gutter);
+
+        bottom: max(
+
+            var(--experience-gutter),
+
+            var(--safe-area-bottom)
+
+        );
+
+        justify-content: space-between;
+
+        min-height: 48px;
+
+        padding-inline: var(--space-1);
+
+    }
+
+    .experience-tool {
+
+        flex: 1;
+
+        gap: 5px;
+
+        min-height: 44px;
+
+        padding-inline: 5px;
+
+        font-size: 0.65rem;
+
+    }
+
+    .experience-tool .sound-waves {
+
+        width: 17px;
+
+    }
+
+    .experience-tool > span[aria-hidden="true"] {
+
+        font-size: 0.85rem;
+
+    }
+
+    #fullscreen-toggle {
+
+        display: none;
+
+    }
+
+    .desktop-controls {
+
+        display: none !important;
+
+    }
+
+    .experience-info-panel {
+
+        top: auto;
+
+        right: var(--experience-gutter);
+        left: var(--experience-gutter);
+
+        bottom: calc(
+
+            var(--experience-gutter) +
+
+            60px
+
+        );
+
+        width: auto;
+
+        max-height: 65dvh;
+
+        animation:
+
+            fade-up
+            var(--duration-medium)
+            var(--ease-enter)
+            both;
+
+    }
+
+    #info-image {
+
+        aspect-ratio: 16 / 9;
+
+    }
+
+    .info-panel-content {
+
+        padding: var(--space-5);
+
+    }
+
+    .info-panel-content h2 {
+
+        font-size: 1.75rem;
+
+    }
+
+    .experience-map,
+    .experience-settings {
+
+        right: var(--experience-gutter);
+        left: var(--experience-gutter);
+
+        bottom: calc(
+
+            var(--experience-gutter) +
+
+            60px
+
+        );
+
+        width: auto;
+
+        max-height: 62dvh;
+
+        padding: var(--space-4);
+
+    }
+
+    .experience-crosshair {
+
+        opacity: 0.65;
+
+    }
+
+    .interaction-prompt {
+
+        top: calc(50% + 30px);
+
+    }
+
+    .interaction-button {
+
+        font-size: var(--font-size-xs);
+
+    }
+
+    .interaction-button kbd {
+
+        display: none;
+
+    }
+
+}
+
+
+/* ==========================================================
+   23. TOUCHSCREEN ADJUSTMENTS
+========================================================== */
+
+@media (pointer: coarse) {
+
+    #experience-canvas {
+
+        cursor: default !important;
+
+    }
+
+    .desktop-controls {
+
+        display: none !important;
+
+    }
+
+    .interaction-button kbd {
+
+        display: none;
+
+    }
+
+}
+
+
+/* ==========================================================
+   24. SHORT SCREENS
+========================================================== */
+
+@media (max-height: 600px) {
+
+    .experience-loading-brand {
+
+        margin-bottom: var(--space-6);
+
+    }
+
+    .experience-progress {
+
+        margin-top: var(--space-5);
+
+    }
+
+    .experience-welcome {
+
+        gap: var(--space-3);
+
+        padding-top:
+            calc(
+                var(--experience-header-height) +
+                10px
+            );
+
+        padding-bottom: var(--space-4);
+
+    }
+
+    .experience-welcome h2 {
+
+        font-size:
+            clamp(2rem, 6vw, 4rem);
+
+    }
+
+    .experience-welcome > p:not(.eyebrow) {
+
+        font-size: var(--font-size-sm);
+
+    }
+
+    .experience-welcome .button {
+
+        min-height: 44px;
+
+        margin-top: 0;
+
+    }
+
+    .experience-info-panel,
+    .experience-map,
+    .experience-settings {
+
+        max-height: 65dvh;
+
+    }
+
+}
+
+
+/* ==========================================================
+   25. REDUCED MOTION
+========================================================== */
+
+.experience.reduced-motion *,
+.experience.reduced-motion *::before,
+.experience.reduced-motion *::after {
+
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .experience *,
+    .experience *::before,
+    .experience *::after {
+
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 1ms !important;
+        transition-delay: 0ms !important;
+
+    }
+
+}
