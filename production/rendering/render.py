@@ -30,6 +30,7 @@ p.add_argument("--portrait", action="store_true")
 p.add_argument("--step", type=int, default=1)
 p.add_argument("--list", help="file with frame numbers, from unseen.py")
 p.add_argument("--pace", help="pace.json: --list then holds frames of the finished film")
+p.add_argument("--regions", help="regions.json from affected.py: render only the changed part of each frame")
 a = p.parse_args()
 
 bpy.ops.wm.open_mainfile(filepath=str(Path(a.blend).resolve()))
@@ -73,6 +74,11 @@ for name, t in jobs:
         continue
     start = time.time()
     film.apply(scene.camera, t, a.portrait)
+    if a.regions:
+        # The same random numbers per pixel as in a full render; patch.py puts it back.
+        box = json.loads(Path(a.regions).read_text())[name]
+        scene.render.use_border, scene.render.use_crop_to_border = True, False
+        scene.render.border_min_x, scene.render.border_max_x, scene.render.border_min_y, scene.render.border_max_y = box
     partial = out / f"{name}.part.exr"
     scene.render.filepath = str(partial)
     bpy.ops.render.render(write_still=True)
