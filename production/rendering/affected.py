@@ -56,8 +56,8 @@ def render(blend, out, kind, jobs):
         bpy.ops.render.render(write_still=True)
 
 
-def visible(points):
-    """How many of these points in the store lie on one of the three terrazzo surfaces."""
+def terrazzo_mask(points):
+    """Which of these points in the store lie on one of the three terrazzo surfaces."""
     x, y, z = points[..., 0], points[..., 1], points[..., 2]
     hit = np.zeros(x.shape, bool)
     for cx, cy in COLUMNS:
@@ -65,7 +65,7 @@ def visible(points):
     r = np.hypot(x - PLATFORM[0], y - PLATFORM[1])
     hit |= (r < 1.3) & (r > 0.21) & (np.abs(z - PLATFORM_TOP) < 0.012)
     hit |= (np.abs(r - PLATFORM_RADIUS) < 0.02) & (z > 0.004) & (z < 0.1)
-    return int(hit.sum())
+    return hit
 
 
 def select(a, b, kind, depth, target, between=(), times=None):
@@ -85,7 +85,7 @@ def select(a, b, kind, depth, target, between=(), times=None):
         name = path.stem[-4:]
         z = np.load(Path(depth) / f"{name}.npz")["z"]
         t = times[int(name)] if times else int(name) / 324
-        seen = visible(Pose(t, z.shape[1], z.shape[0], kind == "tall").points(z))
+        seen = int(terrazzo_mask(Pose(t, z.shape[1], z.shape[0], kind == "tall").points(z)).sum())
         if seen <= 15 and int(name) not in between:
             continue
         # The film is shown about a stop brighter than the raw render.
