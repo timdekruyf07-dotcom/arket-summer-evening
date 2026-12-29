@@ -1,6 +1,6 @@
 """Renders frames of the film with Cycles.
 
-    python render.py store.blend out/ --frames 0:288 --total 288 --size 1600x900 --samples 48
+    python render.py store.blend out/ --frames 0:288 --total 288 --size 1600x900 --samples 16
     python render.py store.blend out/ --at 0,0.28,0.45      (stills at film positions)
 
 Frames are stored as linear EXR with depth; develop.py turns them into images.
@@ -23,7 +23,7 @@ p.add_argument("--at")
 p.add_argument("--frames", default="0:1")
 p.add_argument("--total", type=int, default=325)
 p.add_argument("--size", default="1600x900")
-p.add_argument("--samples", type=int, default=48)
+p.add_argument("--samples", type=int, default=16)
 p.add_argument("--threads", type=int, default=0)
 p.add_argument("--portrait", action="store_true")
 p.add_argument("--step", type=int, default=1)

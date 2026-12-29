@@ -1,12 +1,13 @@
 """Develops linear renders into graded film frames.
 
-    python develop.py exr/ png/ --total 325 --step 3
+    python develop.py exr/ png/ --depth depth/ --total 325 --step 3
 
 Every `step`-th frame is a full path-traced render. Frames in between are made
 by projecting both neighbouring renders into the exact in-between camera, using
-the rendered depth, and blending what each neighbour can see. The store is
+exact depth (depth.py), and blending what each neighbour can see. The store is
 static, so this is geometrically correct for everything except reflections and
-refractions, which are cross-dissolved.
+refractions, which are cross-dissolved. Where that shows, render the in-between
+frame as well: any frame found in the source folder is used as it is.
 """
 import argparse
 import sys
@@ -36,11 +37,7 @@ def exposure(t):
 def read(path):
     channels = {k: v for part in OpenEXR.File(str(path)).parts for k, v in part.channels.items()}
     rgb = next(k for k in channels if ".Combined" in f".{k}")
-    depth = next(k for k in channels if ".Depth" in f".{k}" or ".Z" in f".{k}")
-    color, z = channels[rgb].pixels, channels[depth].pixels
-    if z.ndim == 3:
-        z = z[..., 0]
-    return color[..., :3].astype(np.float32), np.minimum(z.astype(np.float32), 500)
+    return channels[rgb].pixels[..., :3].astype(np.float32)
 
 
 class Pose:
@@ -62,45 +59,32 @@ class Pose:
         return q[..., 0] / z * self.f + self.w / 2 - 0.5, self.h / 2 - q[..., 1] / z * self.f - 0.5, z
 
 
-def splat(src, z, dst):
-    """Depth of the target view, as far as this source can see it."""
-    u, v, d = dst.project(src.points(z))
-    out = np.full(dst.w * dst.h, np.inf, np.float32)
-    for du in (0, 1):
-        for dv in (0, 1):
-            x, y = np.floor(u).astype(int) + du, np.floor(v).astype(int) + dv
-            ok = (x >= 0) & (x < dst.w) & (y >= 0) & (y < dst.h)
-            np.minimum.at(out, (y[ok] * dst.w + x[ok]), d[ok])
-    return out.reshape(dst.h, dst.w)
-
-
-def between(a, b, pa, pb, pt, k):
-    depth = np.minimum(splat(pa, a[1], pt), splat(pb, b[1], pt))
-    holes = ~np.isfinite(depth)
-    if holes.any():
-        # The background, not the object in front, continues behind an edge.
-        filled = np.where(holes, 0, depth)
-        while holes.any():
-            grown = cv2.dilate(filled, np.ones((5, 5), np.uint8))
-            filled = np.where(holes, grown, filled)
-            holes = filled == 0
-            if not filled.any():
-                break
-        depth = filled
+def between(a, b, pa, pb, pt, depth, k):
+    """`a` and `b` are (colour, depth); `depth` is the exact depth at `pt`."""
     pts = pt.points(depth)
     total, weight = 0, 0
     for (img, z), pose, share in ((a, pa, 1 - k), (b, pb, k)):
         u, v, d = pose.project(pts)
         u, v = u.astype(np.float32), v.astype(np.float32)
         color = np.maximum(cv2.remap(img, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0)
-        seen = cv2.remap(z, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-1)
+        # Seen from this key when any depth around the sample matches: thin and
+        # slanted surfaces would fail a comparison with a single pixel.
+        near = cv2.remap(cv2.erode(z, np.ones((3, 3), np.uint8)), u, v, cv2.INTER_NEAREST, borderValue=-1)
+        far = cv2.remap(cv2.dilate(z, np.ones((3, 3), np.uint8)), u, v, cv2.INTER_NEAREST, borderValue=-1)
+        off = np.maximum(0, np.maximum(near - d, d - far)) / d
+        visible = np.exp(-np.maximum(0, off - 0.005) * 80) * (near > 0)
         # Background pixels touching a foreground edge carry some of its colour.
-        near = cv2.erode(z, np.ones((3, 3), np.uint8))
-        clean = cv2.remap(np.where(z - near > 0.03 * z, 0.02, 1).astype(np.float32), u, v, cv2.INTER_LINEAR)
-        visible = clean * np.exp(-np.maximum(0, (np.abs(seen - d) / d - 0.01)) * 60) * (seen > 0)
-        w = cv2.GaussianBlur((share * visible + 1e-4).astype(np.float32), (0, 0), 0.8)[..., None]
+        visible = visible * np.where((far - near > 0.04 * d) & (d > near * 1.03), 0.05, 1)
+        w = cv2.GaussianBlur((share * visible + 1e-4).astype(np.float32), (0, 0), 0.7)[..., None]
         total, weight = total + color * w, weight + w
-    return total / weight
+    color = total / weight
+    # Depth has one sample per pixel, so outlines arrive aliased: soften only those.
+    kernel = np.ones((3, 3), np.uint8)
+    edge = (cv2.dilate(depth, kernel) - cv2.erode(depth, kernel) > 0.04 * depth).astype(np.float32)
+    edge = cv2.GaussianBlur(edge, (0, 0), 0.7)[..., None] * 0.85
+    # Blurred in a compressed range, or a lamp would bleed over its neighbours.
+    soft = cv2.GaussianBlur(color / (1 + color), (0, 0), 0.75)
+    return color * (1 - edge) + soft / np.maximum(1 - soft, 1e-3) * edge
 
 
 def grade(scene, color, t, target):
@@ -124,6 +108,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("src")
     p.add_argument("out")
+    p.add_argument("--depth", help="folder written by depth.py")
     p.add_argument("--total", type=int, default=325)
     p.add_argument("--step", type=int, default=3)
     p.add_argument("--frames")
@@ -140,18 +125,21 @@ if __name__ == "__main__":
     if a.stills:
         for f in sorted(src.glob("at-*.exr")):
             if ".part" not in f.name:
-                grade(scene, read(f)[0], float(f.stem[3:]), out / f"{f.stem}.png")
+                grade(scene, read(f), float(f.stem[3:]), out / f"{f.stem}.png")
         sys.exit()
     lo, hi = map(int, a.frames.split(":")) if a.frames else (0, a.total)
     cache = {}
+
+    def depth(i):
+        return np.load(Path(a.depth) / f"{i:04d}.npz")["z"]
 
     def key(i):
         if i not in cache:
             for old in [j for j in cache if abs(j - i) > a.step]:
                 del cache[old]
             img = read(src / f"{i:04d}.exr")
-            h, w = img[1].shape
-            cache[i] = img, Pose(i / (a.total - 1), w, h, a.portrait)
+            h, w = img.shape[:2]
+            cache[i] = (img, depth(i)), Pose(i / (a.total - 1), w, h, a.portrait)
         return cache[i]
 
     for i in range(lo, hi):
@@ -161,8 +149,10 @@ if __name__ == "__main__":
         i0 = i - i % a.step
         if i == i0:
             color = key(i)[0][0]
+        elif (src / f"{i:04d}.exr").exists():
+            color = read(src / f"{i:04d}.exr")
         else:
             (img0, p0), (img1, p1) = key(i0), key(i0 + a.step)
-            color = between(img0, img1, p0, p1, Pose(t, p0.w, p0.h, a.portrait), (i - i0) / a.step)
+            color = between(img0, img1, p0, p1, Pose(t, p0.w, p0.h, a.portrait), depth(i), (i - i0) / a.step)
         grade(scene, color, t, target)
     print("developed", lo, hi)
