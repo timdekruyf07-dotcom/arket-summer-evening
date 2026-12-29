@@ -3,6 +3,7 @@
    GitHub Pages does, so wrong root-relative paths fail here too. */
 import { createServer } from "node:http";
 import { createReadStream, statSync } from "node:fs";
+import { PassThrough, Transform } from "node:stream";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +17,22 @@ const TYPES = {
     ".txt": "text/plain; charset=utf-8", ".glb": "model/gltf-binary"
 };
 
-export function startServer(port = 4173) {
+/** Passes data on at `mbit` for all requests together, like one connection. */
+function limiter(mbit) {
+    let free = 0;
+    return () => new Transform({
+        highWaterMark: 16384,
+        transform(chunk, _, done) {
+            const now = performance.now();
+            free = Math.max(now, free) + chunk.length / (mbit * 125);
+            setTimeout(done, free - now, null, chunk);
+        }
+    });
+}
+
+/** `mbit` limits the bandwidth; `maxAge` lets browsers keep files, in seconds. */
+export function startServer(port = 4173, root = ROOT, { mbit = 0, maxAge = 0 } = {}) {
+    const slow = mbit ? limiter(mbit) : () => new PassThrough();
     const server = createServer((request, response) => {
         const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
 
@@ -26,12 +42,12 @@ export function startServer(port = 4173) {
         }
 
         let file = path.startsWith(BASE_PATH)
-            ? normalize(join(ROOT, path.slice(BASE_PATH.length) || "index.html"))
+            ? normalize(join(root, path.slice(BASE_PATH.length) || "index.html"))
             : "";
         let stats = null;
 
         try {
-            stats = file.startsWith(ROOT) ? statSync(file) : null;
+            stats = file.startsWith(root) ? statSync(file) : null;
         } catch { /* handled as 404 below */ }
 
         if (!stats?.isFile()) {
@@ -42,7 +58,7 @@ export function startServer(port = 4173) {
         const headers = {
             "Content-Type": TYPES[extname(file)] || "application/octet-stream",
             "Accept-Ranges": "bytes",
-            "Cache-Control": "no-cache"
+            "Cache-Control": maxAge ? `max-age=${maxAge}` : "no-cache"
         };
         const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range || "");
 
@@ -54,12 +70,13 @@ export function startServer(port = 4173) {
                 "Content-Range": `bytes ${start}-${end}/${stats.size}`,
                 "Content-Length": end - start + 1
             });
-            createReadStream(file, { start, end }).pipe(response);
+            createReadStream(file, { start, end }).pipe(slow()).pipe(response);
             return;
         }
 
         response.writeHead(200, { ...headers, "Content-Length": stats.size });
-        createReadStream(file).pipe(response);
+        server.sent = (server.sent ?? 0) + stats.size;
+        createReadStream(file).pipe(slow()).pipe(response);
     });
 
     return new Promise(done => server.listen(port, "127.0.0.1", () => done(server)));

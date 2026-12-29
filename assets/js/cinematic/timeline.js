@@ -45,4 +45,24 @@ export function focusAt(progress) {
     return a.focus + (b.focus - a.focus) * ease((progress - a.hold) / (b.hold - a.hold));
 }
 
+/**
+ * Converts between scrolling and film time. Quick turns of the camera get more
+ * scroll distance than quiet passages, so the picture never races ahead of the
+ * hand. `curve` holds the film time at evenly spaced scroll positions.
+ */
+export function createPace(curve = [0, 1]) {
+    const last = curve.length - 1;
+    return {
+        timeAt(scroll) {
+            const x = clamp(scroll) * last;
+            const i = Math.min(last - 1, Math.floor(x));
+            return curve[i] + (curve[i + 1] - curve[i]) * (x - i);
+        },
+        scrollAt(time) {
+            const i = clamp(curve.findLastIndex((value) => value <= time), 0, last - 1);
+            return clamp((i + (time - curve[i]) / (curve[i + 1] - curve[i])) / last);
+        },
+    };
+}
+
 export const frameAt = (progress, count) => clamp(Math.round(progress * (count - 1)), 0, count - 1);
