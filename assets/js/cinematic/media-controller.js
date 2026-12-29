@@ -1,6 +1,5 @@
-import { CanvasRenderer } from "./canvas-renderer.js";
-import { FrameLoader } from "./frame-loader.js";
-import { focusAt, frameAt } from "./timeline.js";
+import { Player, clipOf } from "./player.js";
+import { canPlayVideo } from "./video-loader.js";
 
 /** Picks the rendition that suits the screen, memory and connection. */
 export function chooseRendition(renditions, screen) {
@@ -26,80 +25,125 @@ export function describeScreen() {
     };
 }
 
-/** Owns the picture: rendition, loading and drawing. */
+/**
+ * Connects the page to the player: picks a rendition, reports the size of the
+ * canvas and passes on the place in the film. The player runs in a worker where
+ * the browser allows a canvas to be drawn from there, otherwise on this page.
+ */
 export class MediaController {
-    #manifest;
-    #base;
-    #renderer;
-    #loader;
-    #progress = 0;
-    #queued = 0;
-    #drawn = null;
-    #media = matchMedia("(orientation: portrait)");
+    #canvas;
+    #setup;
+    #worker = null;
+    #player = null;
+    #options = null;
+    #place = [0, 1, 0];
+    #light = false;
+    #shown = { files: 0, decoded: 0, failed: 0, bytes: 0 };
+    #drawn = 0;
+    #video;
+    #abort = new AbortController();
+    #observer = new ResizeObserver(() => this.#resize());
 
-    constructor(canvas, manifest, base, onFirstFrame) {
-        this.#manifest = manifest;
-        this.#base = base;
-        this.#renderer = new CanvasRenderer(canvas);
+    static async create(canvas, manifest, base, onFirstFrame) {
+        const { sequence } = manifest;
+        const support = await Promise.all(sequence.renditions.map((r) => Boolean(r.video) && canPlayVideo(clipOf(sequence, r))));
+        return new MediaController(canvas, { sequence, base: base.href, video: support.every(Boolean) }, onFirstFrame);
+    }
+
+    constructor(canvas, setup, onFirstFrame) {
+        // A canvas handed to a worker cannot be taken back: each film gets a new one.
+        this.#canvas = canvas.cloneNode();
+        canvas.replaceWith(this.#canvas);
+        this.#setup = setup;
+        this.#video = setup.video;
         this.onFirstFrame = onFirstFrame;
-        this.#media.addEventListener("change", this.#select);
+        this.#connect("transferControlToOffscreen" in canvas && "Worker" in globalThis);
+        this.#observer.observe(this.#canvas);
+        const { signal } = this.#abort;
+        matchMedia("(orientation: portrait)").addEventListener("change", () => this.#select(), { signal });
         this.#select();
     }
 
-    #select = () => {
+    #connect(threaded) {
+        if (!threaded) {
+            this.#player = new Player(this.#canvas, this.#setup, (message) => this.#hear(message));
+            return;
+        }
+        this.#worker = new Worker(new URL("./player-worker.js", import.meta.url), { type: "module" });
+        this.#worker.onmessage = ({ data }) => this.#hear(data);
+        this.#worker.onerror = (event) => {
+            if (!this.onFirstFrame) return;
+            event.preventDefault();
+            this.#worker.terminate();
+            this.#worker = null;
+            const fresh = this.#canvas.cloneNode();
+            this.#observer.unobserve(this.#canvas);
+            this.#canvas.replaceWith(fresh);
+            this.#canvas = fresh;
+            this.#connect(false);
+            this.#observer.observe(fresh);
+            this.rendition = null;
+            this.#select();
+        };
+        const canvas = this.#canvas.transferControlToOffscreen();
+        this.#worker.postMessage({ type: "create", canvas, setup: this.#setup }, [canvas]);
+    }
+
+    #send(message) {
+        if (this.#worker) this.#worker.postMessage(message);
+        else if (message.type === "open") this.#player.open(message.id, message.options);
+        else if (message.type === "resize") this.#player.resize(message.size);
+        else if (message.type === "show") this.#player.show(message.progress, message.direction, message.time);
+        else this.#player.destroy();
+    }
+
+    #hear({ type, ...message }) {
+        if (type === "slow") {
+            this.#light = true;
+            this.#select();
+        } else if (type === "stills") {
+            console.warn("Video segments are unavailable; showing still images.", message.reason);
+            this.#video = false;
+        } else {
+            this.#shown = message;
+            if (message.drawn) this.#drawn += 1;
+            this.onFirstFrame?.();
+            this.onFirstFrame = null;
+        }
+    }
+
+    #resize() {
+        const { clientWidth: width, clientHeight: height } = this.#canvas;
+        this.#send({ type: "resize", size: { width, height, ratio: devicePixelRatio || 1 } });
+    }
+
+    #select() {
         const screen = describeScreen();
-        const rendition = chooseRendition(this.#manifest.sequence.renditions, screen);
+        const rendition = chooseRendition(this.#setup.sequence.renditions, this.#light ? { ...screen, memory: 2 } : screen);
         if (rendition === this.rendition) return;
         this.rendition = rendition;
-        this.#loader?.destroy();
-        const { count, digits } = this.#manifest.sequence;
-        const light = screen.saveData || screen.slow;
-        this.#loader = new FrameLoader({
-            count,
-            url: (i) => new URL(rendition.path.replace("{frame}", String(i).padStart(digits, "0")), this.#base).href,
-            stride: light ? 3 : 1,
-            decoded: screen.memory <= 4 ? 16 : 28,
-            ahead: light ? 40 : 110,
-            onReady: () => this.#request(),
-        });
-        this.show(this.#progress, 1);
-    };
-
-    show(progress, direction) {
-        this.#progress = progress;
-        this.#loader.moveTo(frameAt(progress, this.#manifest.sequence.count), direction);
-        this.#draw();
+        this.#options = { small: screen.memory <= 4, light: screen.saveData || screen.slow };
+        this.#resize();
+        this.#send({ type: "open", id: rendition.id, options: this.#options });
+        this.show(...this.#place);
     }
 
-    /** Pictures become ready in bursts: draw at most once per screen refresh. */
-    #request() {
-        this.#queued ||= requestAnimationFrame(() => {
-            this.#queued = 0;
-            this.#draw();
-        });
+    get count() {
+        return this.#video ? this.#setup.sequence.video.count : this.#setup.sequence.count;
     }
 
-    #draw() {
-        const frame = this.#loader.best();
-        if (!frame) return;
-        const focus = this.rendition.height > this.rendition.width ? 0.5 : focusAt(this.#progress);
-        if (frame.bitmap === this.#drawn?.bitmap && Math.abs(focus - this.#drawn.focus) < 0.0005) return;
-        this.#drawn = { bitmap: frame.bitmap, focus };
-        this.#loader.shown = frame.index;
-        this.frame = frame.index;
-        this.#renderer.draw(frame.bitmap, focus);
-        this.onFirstFrame?.();
-        this.onFirstFrame = null;
+    show(progress, direction, time = progress) {
+        this.#place = [progress, direction, time];
+        this.#send({ type: "show", progress, direction, time });
     }
 
     get stats() {
-        return { ...this.#loader.stats, frame: this.frame, rendition: this.rendition.id };
+        return { ...this.#shown, drawn: this.#drawn, count: this.count, format: this.#video ? "video" : "images", threaded: Boolean(this.#worker), rendition: this.rendition.id };
     }
 
     destroy() {
-        this.#media.removeEventListener("change", this.#select);
-        cancelAnimationFrame(this.#queued);
-        this.#loader.destroy();
-        this.#renderer.destroy();
+        this.#abort.abort();
+        this.#observer.disconnect();
+        this.#send({ type: "destroy" });
     }
 }

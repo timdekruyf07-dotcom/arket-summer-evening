@@ -14,7 +14,7 @@ html:not(.is-film) .film { padding-top: 72px; }
 .chapter-links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
 
 /* --- Film ---------------------------------------------------------------- */
-.is-film .film { height: 1500lvh; }
+.is-film .film { height: 1900lvh; }
 .is-film .film-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .is-film .film canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .is-film .film.has-picture canvas { opacity: 1; }
@@ -26,13 +26,12 @@ html:not(.is-film) .film { padding-top: 72px; }
 
 .is-film .film-shade { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgb(30 22 16 / 0.5), transparent 20%), linear-gradient(to left, rgb(30 22 16 / 0.34), transparent 14%); }
 /* A darker corner that comes and goes with the caption it supports. */
-.film-shade::after { content: ""; position: absolute; inset: 0; opacity: var(--caption, 1); background: radial-gradient(72% 88% at 0% 100%, rgb(30 22 16 / 0.92), rgb(30 22 16 / 0.66) 42%, rgb(30 22 16 / 0.2) 74%, transparent); }
+.caption-shade { position: absolute; inset: 0; will-change: opacity; background: radial-gradient(72% 88% at 0% 100%, rgb(30 22 16 / 0.92), rgb(30 22 16 / 0.66) 42%, rgb(30 22 16 / 0.2) 74%, transparent); }
 
 /* 100lvh - 100svh is the part a mobile address bar may cover. */
 .is-film .chapter-text { position: absolute; z-index: 2; left: 0; bottom: calc(100lvh - 100svh + clamp(3.5rem, 9vh, 6.5rem)); width: min(46rem, 100% - 11rem); padding: 0 0 0 var(--edge); will-change: opacity, translate; }
 .is-film .chapter-text h1 { font-size: var(--title); }
 .is-film .chapter-text > p { max-width: 27rem; text-wrap: pretty; text-shadow: 0 0 14px rgb(30 22 16 / 0.75); }
-.is-film .chapter-text.is-away { visibility: hidden; }
 .is-film .scroll-cue { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; margin-top: 1.25rem; font: 500 var(--small)/1 var(--label); text-decoration: none; }
 .scroll-cue i { position: relative; width: 1px; height: 44px; overflow: hidden; background: rgb(251 246 234 / 0.35); }
 .scroll-cue i::after { content: ""; position: absolute; inset: 0; background: var(--light); animation: cue 2.6s var(--ease) infinite; }
@@ -45,15 +44,15 @@ html:not(.is-film) .film { padding-top: 72px; }
 .chapter-nav a:not([aria-current]) { font-size: 0; }
 .chapter-nav:hover a, .chapter-nav:focus-within:has(:focus-visible) a { font-size: var(--small); }
 
-.is-film .film-progress { display: block; position: absolute; z-index: 3; inset: auto 0 calc(100lvh - 100svh); height: 2px; background: var(--light); opacity: 0.85; transform: scaleX(var(--progress, 0)); transform-origin: left; }
+.is-film .film-progress { display: block; position: absolute; z-index: 3; inset: auto 0 calc(100lvh - 100svh); height: 2px; background: var(--light); opacity: 0.85; transform: scaleX(0); transform-origin: left; will-change: transform; }
 
 @media (orientation: portrait) {
-    .is-film .film { height: 1300lvh; }
+    .is-film .film { height: 1600lvh; }
 }
 @media (max-width: 760px) {
     html:not(.is-film) .film { padding-top: 60px; }
     .is-film .film-shade { background: linear-gradient(to bottom, rgb(30 22 16 / 0.5), transparent 18%), linear-gradient(to left, rgb(30 22 16 / 0.3), transparent 22%); }
-    .film-shade::after { background: linear-gradient(to top, rgb(30 22 16 / 0.92), rgb(30 22 16 / 0.7) 30%, transparent 60%); }
+    .caption-shade { background: linear-gradient(to top, rgb(30 22 16 / 0.92), rgb(30 22 16 / 0.7) 30%, transparent 60%); }
     .is-film .chapter-text { width: calc(100% - 3.5rem); bottom: calc(100lvh - 100svh + 2.75rem); }
     .is-film .chapter-nav { right: 0; top: 40svh; }
     .chapter-nav a { min-width: 40px; min-height: 40px; padding-right: 1.25rem; }

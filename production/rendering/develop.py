@@ -1,15 +1,17 @@
 """Develops linear renders into graded film frames.
 
-    python develop.py exr/ png/ --depth depth/ --total 325 --step 3
+    python develop.py exr/ png/ --depth depth/ --pace pace.json --dense depth-film/ [--extra exr-film/]
 
-Every `step`-th frame is a full path-traced render. Frames in between are made
-by projecting both neighbouring renders into the exact in-between camera, using
-exact depth (depth.py), and blending what each neighbour can see. The store is
-static, so this is geometrically correct for everything except reflections and
-refractions, which are cross-dissolved. Where that shows, render the in-between
-frame as well: any frame found in the source folder is used as it is.
+The full path-traced renders are the source; the film has many more frames.
+Each is made by projecting the two nearest renders into the exact camera of
+that frame, using its own exact depth (depth.py), and blending what each render
+can see. The store is static, so this is geometrically correct for everything
+except reflections and refractions, which are cross-dissolved between renders
+close together. Where neither render sees enough, unseen.py asks for another.
 """
 import argparse
+import bisect
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -78,19 +80,40 @@ def visibility(z, u, v, d):
     return np.exp(-np.maximum(0, off - 0.005) * 80) * (near > 0), near, far
 
 
-def between(a, b, pa, pb, pt, depth, k):
-    """`a` and `b` are (colour, depth); `depth` is the exact depth at `pt`."""
+def look(source, pose, pts):
+    """What one render shows at the given points: colour and trust."""
+    img, z, near7 = source
+    u, v, d = pose.project(pts)
+    u, v = u.astype(np.float32), v.astype(np.float32)
+    color = np.maximum(cv2.remap(img, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0)
+    # Up to three pixels beside a nearer object a render carries some of its
+    # colour. Another render sees the same spot further from the outline.
+    closest = cv2.remap(near7, u, v, cv2.INTER_NEAREST, borderValue=-1)
+    return color, visibility(z, u, v, d)[0] * np.where(d > closest * 1.03, 0.02, 1)
+
+
+def between(a, b, pt, depth, k, others=()):
+    """Blends renders `a` and `b`, each (source, pose), into the camera `pt`.
+
+    `depth` is the exact depth there. What neither of them sees properly is
+    looked up in `others`, the next renders on either side.
+    """
     pts = pt.points(depth)
     total, weight = 0, 0
-    for (img, z), pose, share in ((a, pa, 1 - k), (b, pb, k)):
-        u, v, d = pose.project(pts)
-        u, v = u.astype(np.float32), v.astype(np.float32)
-        color = np.maximum(cv2.remap(img, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0)
-        visible, near, far = visibility(z, u, v, d)
-        # Background pixels touching a foreground edge carry some of its colour.
-        visible = visible * np.where((far - near > 0.04 * d) & (d > near * 1.03), 0.05, 1)
-        w = cv2.GaussianBlur((share * visible + 1e-4).astype(np.float32), (0, 0), 0.7)[..., None]
+    for (source, pose), share in ((a, 1 - k), (b, k)):
+        color, trust = look(source, pose, pts)
+        w = cv2.GaussianBlur((share * trust + 1e-4).astype(np.float32), (0, 0), 0.7)[..., None]
         total, weight = total + color * w, weight + w
+    y, x = np.nonzero(weight[..., 0] < 0.1)
+    if len(y) and others:
+        # remap() wants a rectangle: fold the loose pixels into one.
+        fold = np.resize(np.arange(len(y)), (-(-len(y) // 1000), 1000))
+        for source, pose in others:
+            color, trust = look(source, pose, pts[y[fold], x[fold]])
+            first = lambda values: values.reshape(-1, *values.shape[2:])[:len(y)]
+            w = first(trust)[:, None].astype(np.float32) * 0.5
+            total[y, x] += first(color) * w
+            weight[y, x] += w
     color = total / weight
     # Depth has one sample per pixel, so outlines arrive aliased: soften only those.
     kernel = np.ones((3, 3), np.uint8)
@@ -101,7 +124,7 @@ def between(a, b, pa, pb, pt, depth, k):
     return color * (1 - edge) + soft / np.maximum(1 - soft, 1e-3) * edge
 
 
-def match_detail(color, a, b):
+def match_detail(color, a, b, k):
     """Returns the fine detail that resampling took away, no more than the key frames have."""
     def squeeze(img):
         return img / (1 + img)
@@ -110,7 +133,7 @@ def match_detail(color, a, b):
         return cv2.Laplacian(img.mean(axis=2), cv2.CV_32F).std()
 
     c = squeeze(color.astype(np.float32))
-    wanted = (detail(squeeze(a)) + detail(squeeze(b))) / 2
+    wanted = detail(squeeze(a)) * (1 - k) + detail(squeeze(b)) * k
     fine = c - cv2.GaussianBlur(c, (0, 0), 0.8)
     for _ in range(3):
         amount = np.clip(wanted / detail(c) - 1, 0, 0.5)
@@ -152,13 +175,23 @@ def grade(scene, color, t, target):
     bpy.data.images.remove(image)
 
 
+def sources(src, depth, total, extra, dense, times):
+    """All full renders as (film time, image, depth), in order."""
+    found = [(int(f.stem) / (total - 1), f, Path(depth) / f"{f.stem}.npz") for f in Path(src).glob("[0-9]*.exr") if "part" not in f.name]
+    if extra:
+        found += [(times[int(f.stem)], f, Path(dense) / f"{f.stem}.npz") for f in Path(extra).glob("[0-9]*.exr") if "part" not in f.name]
+    return sorted(found)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("src")
     p.add_argument("out")
-    p.add_argument("--depth", help="folder written by depth.py")
+    p.add_argument("--depth", help="depth of the renders in src")
     p.add_argument("--total", type=int, default=325)
-    p.add_argument("--step", type=int, default=3)
+    p.add_argument("--pace", help="written by pace.py: the film time of every frame")
+    p.add_argument("--dense", help="depth of every film frame, from depth.py --pace")
+    p.add_argument("--extra", help="folder with film frames rendered in full, from render.py --pace")
     p.add_argument("--frames")
     p.add_argument("--portrait", action="store_true")
     p.add_argument("--stills", action="store_true", help="develop the output of stills.py")
@@ -177,35 +210,34 @@ if __name__ == "__main__":
                 pose = Pose(None, w, h, h > w, (Vector(position), Vector(target), lens / (0.92 if h > w else 1)))
                 grade(scene, projection_window(read(f), pose.points(read(f, ".Depth"))), 1.0, out / f"{name}.png")
         sys.exit()
-    lo, hi = map(int, a.frames.split(":")) if a.frames else (0, a.total)
+    times = json.loads(Path(a.pace).read_text())["times"]
+    renders = sources(src, a.depth, a.total, a.extra, a.dense, times)
+    at = [r[0] for r in renders]
+    lo, hi = map(int, a.frames.split(":")) if a.frames else (0, len(times))
     cache = {}
 
-    def depth(i):
-        return np.load(Path(a.depth) / f"{i:04d}.npz")["z"]
-
-    def key(i):
-        if i not in cache:
-            for old in [j for j in cache if abs(j - i) > a.step]:
+    def key(k):
+        if k not in cache:
+            for old in [j for j in cache if abs(j - k) > 3]:
                 del cache[old]
-            img = read(src / f"{i:04d}.exr")
-            h, w = img.shape[:2]
-            cache[i] = (img, depth(i)), Pose(i / (a.total - 1), w, h, a.portrait)
-        return cache[i]
+            t, image, z = renders[k]
+            img, z = read(image), np.load(z)["z"]
+            cache[k] = (img, z, cv2.erode(z, np.ones((7, 7), np.uint8))), Pose(t, img.shape[1], img.shape[0], a.portrait)
+        return cache[k]
 
     for i in range(lo, hi):
-        target, t = out / f"{i:04d}.png", i / (a.total - 1)
+        target, t = out / f"{i:04d}.png", times[i]
         if target.exists():
             continue
-        i0 = i - i % a.step
-        if i == i0:
-            color = key(i)[0][0]
-        elif (src / f"{i:04d}.exr").exists():
-            color = read(src / f"{i:04d}.exr")
+        depth = np.load(Path(a.dense) / f"{i:04d}.npz")["z"]
+        n = min(max(bisect.bisect_right(at, t) - 1, 0), len(at) - 2)
+        k = (t - at[n]) / (at[n + 1] - at[n])
+        pose = Pose(t, depth.shape[1], depth.shape[0], a.portrait)
+        if min(k, 1 - k) < 1e-4:
+            color = key(n + round(k))[0][0]
         else:
-            (img0, p0), (img1, p1) = key(i0), key(i0 + a.step)
-            color = between(img0, img1, p0, p1, Pose(t, p0.w, p0.h, a.portrait), depth(i), (i - i0) / a.step)
-            color = match_detail(color, img0[0], img1[0])
-        h, w = color.shape[:2]
-        points = Pose(t, w, h, a.portrait).points(depth(i))
-        grade(scene, projection_window(color, points), t, target)
+            a0, a1 = key(n), key(n + 1)
+            others = [key(j) for j in (n - 1, n + 2) if 0 <= j < len(at)]
+            color = match_detail(between(a0, a1, pose, depth, k, others), a0[0][0], a1[0][0], k)
+        grade(scene, projection_window(color, pose.points(depth)), t, target)
     print("developed", lo, hi)
