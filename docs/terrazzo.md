@@ -20,7 +20,7 @@ These are the only two columns of this kind in the store, so they are also the o
 * **Colours:** warm grey cement; charcoal, off-white, cream, several greys, a few sand and rust chips.
 * **Finish:** honed. Roughness 0.46 in the cement, 0.38 in the stones; bump 0.6 mm at 10%. The outline does not change.
 
-**Matched to the reference.** The proportions were set by measuring the supplied photo (at an assumed 1.9 mm per pixel) and a flat sample of the material in the same way:
+**Matched to the reference.** The proportions were set by measuring the supplied photo (at an assumed 1.9 mm per pixel) and a flat sample of the material in the same way. With the cement in the colour of the photo:
 
 | | Reference | Material |
 |---|---|---|
@@ -29,5 +29,7 @@ These are the only two columns of this kind in the store, so they are also the o
 | Light chips (brighter than 195) | 2.6% | 2.7% |
 | Sand and rust chips | 0.2% | 0.4% |
 | Median and largest dark chip | 3.4 and 8.8 px | 3.2 and 8.3 px |
+
+In the warm, dim evening light that colour looked like dark concrete, above all on the shaded right column. The cement and the grey and light chips were therefore made lighter (average 172, 166, 159); the dark and rust chips and all sizes stayed the same. Light and grading were not touched.
 
 **Rights.** The reference photo was only looked at and measured. It is not in this repository and no part of it is in the material. The material is original work for this project; no texture was downloaded.

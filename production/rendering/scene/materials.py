@@ -152,7 +152,8 @@ def terrazzo():
 
     A solid material in world metres: every chip is a Voronoi cell cut by the
     surface, as in real terrazzo. So the scale is the same on every object, and
-    there are no seams, repeats or stretched sides. See docs/terrazzo.md.
+    there are no seams, repeats or stretched sides. Slightly lighter than the
+    reference photo, to read as the same grey in the evening light. See docs/terrazzo.md.
     """
     n = Nodes("Terrazzo grey")
     world = n.add("NewGeometry").outputs["Position"]
@@ -160,7 +161,7 @@ def terrazzo():
     offset = n.add("VectorMath", {0: n.add("VectorMath", {0: warp.outputs["Color"], 1: (0.5,) * 3}, operation="SUBTRACT"), 1: (0.0022,) * 3}, operation="MULTIPLY")
     point = n.add("VectorMath", {0: world, 1: offset}, operation="ADD")
     cloud, sand = n.noise(world, 9, 4), n.noise(world, 620, 3, rough=0.7)
-    base = n.mix(n.ramp(cloud, (0.3, "#a29b94"), (0.7, "#aca59d")), n.ramp(sand, (0.3, 0.52), (0.5, 0.97), (0.72, 1.26)))
+    base = n.mix(n.ramp(cloud, (0.3, "#b4ada6"), (0.7, "#beb7af")), n.ramp(sand, (0.3, 0.52), (0.5, 0.97), (0.72, 1.26)))
     chips = None
     # cell size (m), stretch, rotation, gap between chips, then (share of the cells, colour, …)
     for size, stretch, turn, gap, kinds in TERRAZZO:
@@ -173,7 +174,7 @@ def terrazzo():
         els, at = kind.color_ramp.elements, 0.0
         while len(els) < len(kinds) + 1:
             els.new(0.5)
-        for e, (share, col) in zip(els, [*kinds, (0, "#a7a099")]):
+        for e, (share, col) in zip(els, [*kinds, (0, "#b9b2aa")]):
             e.position, e.color = at, srgb(col)
             at += share
         tone = n.ramp(pick.outputs[1], (0.0, 0.84), (1.0, 1.1))
@@ -190,7 +191,7 @@ def terrazzo():
 
 
 BLACK, SOOT, WHITE, CREAM, PALE, WARM, MOUSE, STEEL, SAND, RUST = (
-    "#2f2b28", "#46413d", "#ded8d1", "#cfc5b2", "#b7b1a9", "#b3a48f", "#8d8781", "#969592", "#bf9f74", "#9c6440")
+    "#2f2b28", "#46413d", "#e8e3dc", "#d9cfbc", "#c8c2ba", "#c3b49f", "#9f9993", "#a8a7a4", "#bf9f74", "#9c6440")
 # From fine to coarse: a large chip is never crossed by a smaller one.
 TERRAZZO = [
     (0.0044, (1.1, 0.95, 1), (0.7, 0.5, 1.3), 0.04, ((0.085, BLACK), (0.045, WHITE), (0.12, MOUSE), (0.12, PALE))),
