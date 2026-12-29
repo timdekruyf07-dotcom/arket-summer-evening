@@ -2,11 +2,12 @@
 
 /* --- Still edition: illustrated chapters in normal flow ------------------ */
 .film { background: var(--night); color: var(--light); }
-html:not(.is-film) .film { padding-top: 60px; }
+html:not(.is-film) .film { padding-top: 72px; }
 .film canvas, .film-shade, .film-progress, .chapter-nav, .scroll-cue { display: none; }
 .chapter { scroll-margin-top: 0; }
 .chapter:focus { outline: none; }
 .chapter-still { width: 100%; max-height: 92svh; object-fit: cover; }
+#arrival .chapter-still { max-height: 62svh; }
 .chapter-text { max-width: 46rem; padding: 2rem var(--edge) clamp(4rem, 9vw, 8rem); }
 .chapter-text > * + * { margin-top: 1rem; }
 .chapter-text > p:not(.eyebrow) { max-width: 31rem; color: var(--light-soft); }
@@ -30,6 +31,7 @@ html:not(.is-film) .film { padding-top: 60px; }
 /* 100lvh - 100svh is the part a mobile address bar may cover. */
 .is-film .chapter-text { position: absolute; z-index: 2; left: 0; bottom: calc(100lvh - 100svh + clamp(3.5rem, 9vh, 6.5rem)); width: min(46rem, 100% - 11rem); padding: 0 0 0 var(--edge); will-change: opacity, translate; }
 .is-film .chapter-text h1 { font-size: var(--title); }
+.is-film .chapter-text > p { max-width: 27rem; text-wrap: pretty; text-shadow: 0 0 14px rgb(30 22 16 / 0.75); }
 .is-film .chapter-text.is-away { visibility: hidden; }
 .is-film .scroll-cue { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; margin-top: 1.25rem; font: 500 var(--small)/1 var(--label); text-decoration: none; }
 .scroll-cue i { position: relative; width: 1px; height: 44px; overflow: hidden; background: rgb(251 246 234 / 0.35); }
@@ -49,6 +51,7 @@ html:not(.is-film) .film { padding-top: 60px; }
     .is-film .film { height: 1300lvh; }
 }
 @media (max-width: 760px) {
+    html:not(.is-film) .film { padding-top: 60px; }
     .is-film .film-shade { background: linear-gradient(to bottom, rgb(30 22 16 / 0.5), transparent 18%), linear-gradient(to left, rgb(30 22 16 / 0.3), transparent 22%); }
     .film-shade::after { background: linear-gradient(to top, rgb(30 22 16 / 0.92), rgb(30 22 16 / 0.7) 30%, transparent 60%); }
     .is-film .chapter-text { width: calc(100% - 3.5rem); bottom: calc(100lvh - 100svh + 2.75rem); }
@@ -57,6 +60,7 @@ html:not(.is-film) .film { padding-top: 60px; }
 }
 /* Short landscape phones */
 @media (max-height: 480px) {
+    .is-film .chapter-text > p { max-width: 23rem; }
     .is-film .chapter-text { bottom: calc(100lvh - 100svh + 1.5rem); }
     .is-film .chapter-text h1, .is-film .chapter-text h2 { font-size: 2rem; }
     .chapter-nav a { min-height: 26px; }

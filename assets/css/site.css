@@ -24,7 +24,7 @@ h3 { font: 500 1rem/1.4 var(--body); }
 .site-header nav { display: flex; gap: clamp(1.25rem, 2.6vw, 2.75rem); margin-left: auto; }
 .site-header nav a { padding: 0.9rem 0; opacity: 0.86; transition: opacity 0.3s; }
 .site-header nav a:hover { opacity: 1; text-decoration: underline; }
-.past-film .site-header, html:not(.is-film) .site-header { color: var(--ink); background: rgb(244 239 228 / 0.95); }
+.past-film .site-header, html:not(.is-film) .site-header { color: var(--ink); background: rgb(244 239 228); }
 .brand { font: 600 1.25rem/1 var(--label); letter-spacing: 0.1em; }
 .sound-toggle { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; white-space: nowrap; }
 .sound-bars { display: flex; align-items: center; gap: 3px; height: 14px; }
