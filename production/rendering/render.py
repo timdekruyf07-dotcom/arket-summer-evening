@@ -1,6 +1,6 @@
 """Renders frames of the film with Cycles.
 
-    python render.py store.blend out/ --frames 0:288 --total 288 --size 1600x900 --samples 16
+    python render.py store.blend out/ --frames 0:288 --total 288 --size 1600x900 --samples 48
     python render.py store.blend out/ --at 0,0.28,0.45      (stills at film positions)
 
 Frames are stored as linear EXR with depth; develop.py turns them into images.
@@ -27,6 +27,7 @@ p.add_argument("--samples", type=int, default=16)
 p.add_argument("--threads", type=int, default=0)
 p.add_argument("--portrait", action="store_true")
 p.add_argument("--step", type=int, default=1)
+p.add_argument("--list", help="file with frame numbers, from unseen.py")
 a = p.parse_args()
 
 bpy.ops.wm.open_mainfile(filepath=str(Path(a.blend).resolve()))
@@ -55,6 +56,8 @@ out.mkdir(parents=True, exist_ok=True)
 
 if a.at:
     jobs = [(f"at-{float(t):.3f}", float(t)) for t in a.at.split(",")]
+elif a.list:
+    jobs = [(f"{int(i):04d}", int(i) / (a.total - 1)) for i in Path(a.list).read_text().split()]
 else:
     lo, hi = map(int, a.frames.split(":"))
     jobs = [(f"{i:04d}", i / (a.total - 1)) for i in range(lo, min(hi, a.total), a.step)]

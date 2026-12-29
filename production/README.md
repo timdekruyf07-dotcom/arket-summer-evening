@@ -8,11 +8,14 @@ Only needed to change the store or the camera. The website does not use this fol
 cd production/rendering
 python build.py ../work/store.blend
 python render.py ../work/store.blend ../work/wide --step 3
-python render.py ../work/store.blend ../work/wide --frames 52:73
 python depth.py ../work/store.blend ../work/wide-depth
+python unseen.py ../work/wide-depth ../work/wide.txt
+python render.py ../work/store.blend ../work/wide --list ../work/wide.txt
 python develop.py ../work/wide ../work/wide-png --depth ../work/wide-depth
 python render.py ../work/store.blend ../work/tall --step 3 --portrait --size 608x1080
 python depth.py ../work/store.blend ../work/tall-depth --portrait --size 608x1080
+python unseen.py ../work/tall-depth ../work/tall.txt --portrait --size 608x1080
+python render.py ../work/store.blend ../work/tall --list ../work/tall.txt --portrait --size 608x1080
 python develop.py ../work/tall ../work/tall-png --depth ../work/tall-depth --portrait
 python stills.py ../work/store.blend ../work/stills
 python develop.py ../work/stills ../work/stills --stills
@@ -27,10 +30,11 @@ cd ../.. && python production/encode.py --wide production/work/wide-png --tall p
 | `scene/camera.py` | **The camera route.** One line per key: chapter, moment, position, target, lens |
 | `render.py` | Path-traced key frames, linear EXR with depth. Can be stopped and restarted |
 | `depth.py` | Exact depth for every frame, with window glass left out |
+| `unseen.py` | Finds in-between frames that need a full render |
 | `develop.py` | In-between frames, exposure and colour |
 | `garment-patterns.mjs`, `garments.py` | Patterns and cloth simulation; results are in `data/` |
 
-**In-between frames.** Every third frame is rendered; the two in between are projected from both neighbours using depth and the exact camera. Reflections and refractions are blended, not recomputed. Passing the doors is too fast for that, so frames 52–72 are all rendered. With a faster machine, use `--step 1` in both scripts to render every frame.
+**In-between frames.** Every third frame is rendered. The two in between are projected from both neighbours using exact depth and the exact camera; reflections are blended, not recomputed. Where the camera passes something closely, neither neighbour has seen what appears behind it: `unseen.py` finds those frames and they are rendered in full. With a faster machine, use `--step 1` in `render.py` to render every frame.
 
 **The projected orchestra** gets its contrast back in `develop.py` (`projection_window`): daylight washes it out in the render. The window follows the geometry of the screen, so nothing else changes.
 

@@ -65,6 +65,19 @@ class Pose:
         return q[..., 0] / z * self.f + self.w / 2 - 0.5, self.h / 2 - q[..., 1] / z * self.f - 0.5, z
 
 
+def visibility(z, u, v, d):
+    """How well a key frame with depth `z` sees points at (u, v) and distance `d`.
+
+    Any matching depth around the sample counts: thin and slanted surfaces would
+    fail a comparison with a single pixel.
+    """
+    kernel = np.ones((3, 3), np.uint8)
+    near = cv2.remap(cv2.erode(z, kernel), u, v, cv2.INTER_NEAREST, borderValue=-1)
+    far = cv2.remap(cv2.dilate(z, kernel), u, v, cv2.INTER_NEAREST, borderValue=-1)
+    off = np.maximum(0, np.maximum(near - d, d - far)) / d
+    return np.exp(-np.maximum(0, off - 0.005) * 80) * (near > 0), near, far
+
+
 def between(a, b, pa, pb, pt, depth, k):
     """`a` and `b` are (colour, depth); `depth` is the exact depth at `pt`."""
     pts = pt.points(depth)
@@ -73,12 +86,7 @@ def between(a, b, pa, pb, pt, depth, k):
         u, v, d = pose.project(pts)
         u, v = u.astype(np.float32), v.astype(np.float32)
         color = np.maximum(cv2.remap(img, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0)
-        # Seen from this key when any depth around the sample matches: thin and
-        # slanted surfaces would fail a comparison with a single pixel.
-        near = cv2.remap(cv2.erode(z, np.ones((3, 3), np.uint8)), u, v, cv2.INTER_NEAREST, borderValue=-1)
-        far = cv2.remap(cv2.dilate(z, np.ones((3, 3), np.uint8)), u, v, cv2.INTER_NEAREST, borderValue=-1)
-        off = np.maximum(0, np.maximum(near - d, d - far)) / d
-        visible = np.exp(-np.maximum(0, off - 0.005) * 80) * (near > 0)
+        visible, near, far = visibility(z, u, v, d)
         # Background pixels touching a foreground edge carry some of its colour.
         visible = visible * np.where((far - near > 0.04 * d) & (d > near * 1.03), 0.05, 1)
         w = cv2.GaussianBlur((share * visible + 1e-4).astype(np.float32), (0, 0), 0.7)[..., None]
