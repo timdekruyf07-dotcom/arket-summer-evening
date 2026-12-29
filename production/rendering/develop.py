@@ -18,9 +18,12 @@ import bpy
 import cv2
 import numpy as np
 import OpenEXR
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scene import camera as film  # noqa: E402
+from scene.architecture import ARC_CENTER, ARC_RADIUS, ARC_SPAN  # noqa: E402
+from stills import STILLS  # noqa: E402
 
 STOPS = ((0.0, -0.35), (0.14, -0.3), (0.25, 0.3), (0.34, 0.6), (0.78, 0.6), (0.9, 0.55), (1.0, 0.65))
 
@@ -34,15 +37,18 @@ def exposure(t):
     return STOPS[-1][1]
 
 
-def read(path):
+def read(path, name=".Combined"):
     channels = {k: v for part in OpenEXR.File(str(path)).parts for k, v in part.channels.items()}
+    if name != ".Combined":
+        z = next(v for k, v in channels.items() if name in f".{k}").pixels
+        return np.minimum(z.reshape(z.shape[:2]).astype(np.float32), 500)
     rgb = next(k for k in channels if ".Combined" in f".{k}")
     return channels[rgb].pixels[..., :3].astype(np.float32)
 
 
 class Pose:
-    def __init__(self, t, w, h, portrait):
-        position, target, lens = film.pose(t)
+    def __init__(self, t, w, h, portrait, view=None):
+        position, target, lens = view or film.pose(t)
         rot = np.array((target - position).to_track_quat("-Z", "Y").to_matrix(), np.float32)
         self.p, self.r = np.array(position, np.float32), rot
         self.f = lens * 0.92 / 36 * h if portrait else lens / 36 * w
@@ -87,6 +93,23 @@ def between(a, b, pa, pb, pt, depth, k):
     return color * (1 - edge) + soft / np.maximum(1 - soft, 1e-3) * edge
 
 
+def projection_window(color, points):
+    """Contrast for the projected orchestra only.
+
+    Daylight on the linen washes the picture out, as it would for a real camera;
+    a colourist would lift it with a tracked window. Here the window is exact:
+    it is the screen's own surface.
+    """
+    x, y, z = points[..., 0] - ARC_CENTER[0], points[..., 1] - ARC_CENTER[1], points[..., 2]
+    inside = (np.abs(np.hypot(x, y) - ARC_RADIUS) < 0.09) & (z > 0.42) & (z < 3.73) & (y > 0) & (np.abs(np.arctan2(x, y)) < ARC_SPAN)
+    mask = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8)[..., None]
+    luma = np.maximum(color @ np.float32((0.2126, 0.7152, 0.0722)), 1e-4)[..., None]
+    pivot = 0.42
+    lit = np.where(luma > pivot, pivot * (luma / pivot) ** 1.25, pivot * (luma / pivot) ** 1.9)
+    graded = (lit + (color - luma) * lit / luma * 1.12) * np.float32((0.97, 1.0, 1.0))
+    return color * (1 - mask) + np.maximum(graded, 0) * mask
+
+
 def grade(scene, color, t, target):
     """AgX view transform through Blender's own colour management."""
     h, w = color.shape[:2]
@@ -113,7 +136,7 @@ if __name__ == "__main__":
     p.add_argument("--step", type=int, default=3)
     p.add_argument("--frames")
     p.add_argument("--portrait", action="store_true")
-    p.add_argument("--stills", action="store_true", help="develop at-*.exr files")
+    p.add_argument("--stills", action="store_true", help="develop the output of stills.py")
     a = p.parse_args()
     src, out = Path(a.src), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -123,9 +146,11 @@ if __name__ == "__main__":
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Base Contrast"
     if a.stills:
-        for f in sorted(src.glob("at-*.exr")):
-            if ".part" not in f.name:
-                grade(scene, read(f), float(f.stem[3:]), out / f"{f.stem}.png")
+        for name, ((w, h), position, target, lens, _) in STILLS.items():
+            f = src / f"{name}.exr"
+            if f.exists():
+                pose = Pose(None, w, h, h > w, (Vector(position), Vector(target), lens / (0.92 if h > w else 1)))
+                grade(scene, projection_window(read(f), pose.points(read(f, ".Depth"))), 1.0, out / f"{name}.png")
         sys.exit()
     lo, hi = map(int, a.frames.split(":")) if a.frames else (0, a.total)
     cache = {}
@@ -154,5 +179,7 @@ if __name__ == "__main__":
         else:
             (img0, p0), (img1, p1) = key(i0), key(i0 + a.step)
             color = between(img0, img1, p0, p1, Pose(t, p0.w, p0.h, a.portrait), depth(i), (i - i0) / a.step)
-        grade(scene, color, t, target)
+        h, w = color.shape[:2]
+        points = Pose(t, w, h, a.portrait).points(depth(i))
+        grade(scene, projection_window(color, points), t, target)
     print("developed", lo, hi)

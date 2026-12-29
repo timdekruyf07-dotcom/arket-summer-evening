@@ -1,6 +1,7 @@
 """Editorial stills for the page: python stills.py store.blend out/ [name …]
 
-Uses the film's store and light, with its own camera positions.
+Uses the film's store and light, with its own camera positions. Writes linear
+EXR with depth; `develop.py out/ png/ --stills` finishes them like the film.
 """
 import sys
 import time
@@ -41,12 +42,13 @@ if __name__ == "__main__":
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 8, 3, 3, 7, 12
     c.sample_clamp_indirect, c.caustics_reflective, c.caustics_refractive, c.use_light_tree = 4.0, False, False, True
     scene.render.use_persistent_data = True
-    scene.render.image_settings.file_format = "PNG"
-    scene.view_settings.view_transform, scene.view_settings.look = "AgX", "AgX - Base Contrast"
-    scene.view_settings.exposure = 0.65
+    output = scene.render.image_settings
+    output.media_type = "MULTI_LAYER_IMAGE"
+    output.file_format, output.color_depth, output.exr_codec = "OPEN_EXR_MULTILAYER", "16", "DWAA"
+    scene.view_layers[0].use_pass_z = True
     names = [a for a in sys.argv[3:] if not a.startswith("--")] or list(STILLS)
     for name in names:
-        target = out / f"{name}.png"
+        target = out / f"{name}.exr"
         if target.exists():
             continue
         start = time.time()
@@ -58,6 +60,8 @@ if __name__ == "__main__":
         camera.data.sensor_fit, camera.data.sensor_height, camera.data.sensor_width = ("VERTICAL" if h > w else "HORIZONTAL"), 36, 36
         camera.data.lens = lens
         camera.data.dof.use_dof, camera.data.dof.focus_distance, camera.data.dof.aperture_fstop = True, aim.length, stop
-        scene.render.filepath = str(target)
+        partial = out / f"{name}.part.exr"
+        scene.render.filepath = str(partial)
         bpy.ops.render.render(write_still=True)
+        partial.rename(target)
         print(f"{name} {time.time() - start:.1f}s", flush=True)

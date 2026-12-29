@@ -15,6 +15,7 @@ python render.py ../work/store.blend ../work/tall --step 3 --portrait --size 608
 python depth.py ../work/store.blend ../work/tall-depth --portrait --size 608x1080
 python develop.py ../work/tall ../work/tall-png --depth ../work/tall-depth --portrait
 python stills.py ../work/store.blend ../work/stills
+python develop.py ../work/stills ../work/stills --stills
 cd ../.. && python production/encode.py --wide production/work/wide-png --tall production/work/tall-png
 ```
 
@@ -30,6 +31,8 @@ cd ../.. && python production/encode.py --wide production/work/wide-png --tall p
 | `garment-patterns.mjs`, `garments.py` | Patterns and cloth simulation; results are in `data/` |
 
 **In-between frames.** Every third frame is rendered; the two in between are projected from both neighbours using depth and the exact camera. Reflections and refractions are blended, not recomputed. Passing the doors is too fast for that, so frames 52–72 are all rendered. With a faster machine, use `--step 1` in both scripts to render every frame.
+
+**The projected orchestra** gets its contrast back in `develop.py` (`projection_window`): daylight washes it out in the render. The window follows the geometry of the screen, so nothing else changes.
 
 **Check a new camera route first** at low cost: `render.py … --frames 0:41 --total 41 --step 1 --samples 8 --size 480x270`.
 

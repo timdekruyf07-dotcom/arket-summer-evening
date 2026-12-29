@@ -210,7 +210,7 @@ def hobo(loc, yaw, color="#1d1614", size=1.0):
         x, y = _superellipse(a, 0.8)
         crease = 0.0035 * math.sin(a * 3 + v * 7 + seed) * v + 0.0025 * math.sin(a * 13 + v * 5 + seed) * v ** 2
         k = 0 if v == 0 else 1
-        return (x * (w + crease) * k * size, y * (d + crease) * k * size, (0.25 * v - 0.03 * v * v * math.cos(2 * a)) * size)
+        return (x * (w + crease) * k * size, y * (d + crease) * k * size, max(0, 0.25 * v - 0.0125 - 0.03 * v * v * math.cos(2 * a)) * size)
     s.sheet("Hobo bag", 48, 24, body, m.leather(color, 0.35), loc, (0, 0, yaw), closed=True)
     c, d = math.cos(yaw), math.sin(yaw)
     pts = [(-0.125 * size * math.cos(math.pi * i / 16), (0.17 + 0.24 * math.sin(math.pi * i / 16) ** 0.75) * size) for i in range(17)]
