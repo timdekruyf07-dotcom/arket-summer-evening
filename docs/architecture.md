@@ -31,7 +31,9 @@ The film section is 15 screens tall (13 in portrait) with a sticky stage. Its sc
 3. Then every 32nd and 16th frame of the whole film, so any jump lands near a real picture.
 4. Then up to 110 frames ahead.
 
-Compressed files stay in memory; at most 28 decoded frames do (16 on devices reporting 4 GB or less). A frame that fails is retried twice; meanwhile the nearest one is shown. With data saver or a 2G/3G connection the smallest rendition is used at every third frame.
+Compressed files stay in memory; at most 28 decoded frames do (16 on devices reporting 4 GB or less). A frame that fails is retried twice; meanwhile the nearest one is shown. With data saver or a 2G/3G connection the smallest rendition is used at every third frame. Below 5 Mbit/s the smallest rendition is used with all frames.
+
+When someone scrolls faster than the device decodes, the loader aims ahead of the playhead and decodes every second, third or later frame (`strideFor`, `decodeWindow`). The exact frame follows as soon as scrolling slows down. Drawing happens at most once per screen refresh, and only when the picture changes.
 
 ## Fallbacks
 
