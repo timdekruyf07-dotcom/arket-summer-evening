@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chooseRendition } from "../assets/js/cinematic/media-controller.js";
+import { decodeWindow, strideFor } from "../assets/js/cinematic/frame-loader.js";
 import { CHAPTERS, captionAt, chapterAt, focusAt, frameAt } from "../assets/js/cinematic/timeline.js";
 
 test("chapters cover the film without gaps", () => {
@@ -41,8 +42,23 @@ test("renditions follow orientation, size and connection", () => {
     const pick = (screen, from = all) => chooseRendition(from, screen).id;
     assert.equal(pick({ width: 1366, height: 768 }), "w16");
     assert.equal(pick({ width: 1366, height: 768, saveData: true }), "w9");
+    assert.equal(pick({ width: 1366, height: 768, downlink: 4 }), "w9");
     assert.equal(pick({ width: 1366, height: 768, slow: true }), "w9");
     assert.equal(pick({ width: 390, height: 844, ratio: 3 }), "t6");
     assert.equal(pick({ width: 390, height: 844, slow: true }), "t4");
     assert.equal(pick({ width: 390, height: 844 }, all.slice(0, 2)), "w16", "falls back to landscape");
+});
+
+test("the decode window skips frames only when the device cannot keep up", () => {
+    assert.equal(strideFor(0, 80), 1);
+    assert.equal(strideFor(0.02, 40), 1);
+    assert.ok(strideFor(0.1, 120) >= 3);
+    assert.ok(strideFor(10, 500) <= 12);
+    const still = decodeWindow({ playhead: 100, direction: 1, stride: 1, size: 24 });
+    assert.deepEqual(still.slice(0, 4), [100, 101, 99, 102]);
+    assert.equal(new Set(still).size, 24);
+    const here = decodeWindow({ playhead: 100, direction: -1, stride: 3, lead: 6, size: 24 });
+    const next = decodeWindow({ playhead: 99, direction: -1, stride: 3, lead: 6, size: 24 });
+    assert.ok(here.every((frame) => frame <= 94 && frame % 3 === 0));
+    assert.ok(here.filter((frame) => next.includes(frame)).length >= here.length - 1, "moving on keeps the choice stable");
 });

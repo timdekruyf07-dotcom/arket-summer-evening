@@ -1,5 +1,6 @@
 /* Measures the site in Chromium. Results belong in docs/testing.md.
      node tools/measure.mjs                         the site itself
+     node tools/measure.mjs --only 1                one profile: 0, 1 or 2
      node tools/measure.mjs --video a.webm b.webm   seek times against the image sequence */
 import { readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -9,6 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const PORT = 4190;
 const site = `http://localhost:${PORT}${BASE_PATH}`;
 const videos = process.argv[2] === "--video" ? process.argv.slice(3) : null;
+const only = process.argv[2] === "--only" ? Number(process.argv[3]) : undefined;
 const at = (list, q) => Math.round([...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * q))] * 10) / 10;
 const summary = (list) => ({ median: at(list, 0.5), p95: at(list, 0.95), max: at(list, 1) });
 const PROFILES = {
@@ -127,7 +129,7 @@ async function measureVideo(browser) {
 const server = await startServer(PORT);
 const browser = await chromium.launch();
 if (videos) console.log(JSON.stringify(await measureVideo(browser), null, 1));
-else for (const [name, limits] of Object.entries(PROFILES)) console.log(JSON.stringify(await measureSite(browser, name, limits), null, 1));
+else for (const [name, limits] of Object.entries(PROFILES).slice(only, only === undefined ? undefined : only + 1)) console.log(JSON.stringify(await measureSite(browser, name, limits), null, 1));
 await browser.close();
 server.closeAllConnections();
 server.close();

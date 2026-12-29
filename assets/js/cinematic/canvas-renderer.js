@@ -31,7 +31,7 @@ export class CanvasRenderer {
         const w = width / scale;
         const h = height / scale;
         const x = Math.min(bitmap.width - w, Math.max(0, bitmap.width * focus - w / 2));
-        this.#context.imageSmoothingQuality = "high";
+        this.#context.imageSmoothingQuality = scale > 1 ? "medium" : "high";
         this.#context.drawImage(bitmap, x, (bitmap.height - h) / 2, w, h, 0, 0, width, height);
         this.#last = [bitmap, focus];
     }
