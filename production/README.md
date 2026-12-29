@@ -34,7 +34,7 @@ cd ../.. && python production/encode.py --wide production/work/wide-png --tall p
 | `develop.py` | In-between frames, exposure and colour |
 | `garment-patterns.mjs`, `garments.py` | Patterns and cloth simulation; results are in `data/` |
 
-**In-between frames.** Every third frame is rendered. The two in between are projected from both neighbours using exact depth and the exact camera; reflections are blended, not recomputed. Where the camera passes something closely, neither neighbour has seen what appears behind it: `unseen.py` finds those frames and they are rendered in full. With a faster machine, use `--step 1` in `render.py` to render every frame.
+**In-between frames.** Every third frame is rendered. The two in between are projected from both neighbours using exact depth and the exact camera; reflections are blended, not recomputed. Where the camera passes something closely, neither neighbour has seen what appears behind it: `unseen.py` finds those frames and they are rendered in full. With a faster machine, use `--step 1` in `render.py` to render every frame. Of the 325 frames, 185 are rendered in full for wide screens and 182 for portrait. Resampling costs some sharpness, so `match_detail` brings each projected frame to the sharpness of its neighbours; otherwise the picture would flicker.
 
 **The projected orchestra** gets its contrast back in `develop.py` (`projection_window`): daylight washes it out in the render. The window follows the geometry of the screen, so nothing else changes.
 

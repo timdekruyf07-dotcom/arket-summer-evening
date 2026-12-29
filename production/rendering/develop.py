@@ -101,6 +101,23 @@ def between(a, b, pa, pb, pt, depth, k):
     return color * (1 - edge) + soft / np.maximum(1 - soft, 1e-3) * edge
 
 
+def match_detail(color, a, b):
+    """Returns the fine detail that resampling took away, no more than the key frames have."""
+    def squeeze(img):
+        return img / (1 + img)
+
+    def detail(img):
+        return cv2.Laplacian(img.mean(axis=2), cv2.CV_32F).std()
+
+    c = squeeze(color.astype(np.float32))
+    wanted = (detail(squeeze(a)) + detail(squeeze(b))) / 2
+    fine = c - cv2.GaussianBlur(c, (0, 0), 0.8)
+    for _ in range(3):
+        amount = np.clip(wanted / detail(c) - 1, 0, 0.5)
+        c = np.clip(c + fine * amount, 0, 0.999)
+    return c / (1 - c)
+
+
 def projection_window(color, points):
     """Contrast for the projected orchestra only.
 
@@ -187,6 +204,7 @@ if __name__ == "__main__":
         else:
             (img0, p0), (img1, p1) = key(i0), key(i0 + a.step)
             color = between(img0, img1, p0, p1, Pose(t, p0.w, p0.h, a.portrait), depth(i), (i - i0) / a.step)
+            color = match_detail(color, img0[0], img1[0])
         h, w = color.shape[:2]
         points = Pose(t, w, h, a.portrait).points(depth(i))
         grade(scene, projection_window(color, points), t, target)

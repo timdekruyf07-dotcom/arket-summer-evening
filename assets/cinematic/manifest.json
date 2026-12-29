@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "status": "final",
+  "sequence": {
+    "type": "image-sequence",
+    "count": 325,
+    "digits": 4,
+    "renditions": [
+      {
+        "id": "wide-1600",
+        "type": "image/webp",
+        "width": 1600,
+        "height": 900,
+        "aspect": "16:9",
+        "path": "wide-1600/{frame}.webp",
+        "bytes": 18510030
+      },
+      {
+        "id": "wide-960",
+        "type": "image/webp",
+        "width": 960,
+        "height": 540,
+        "aspect": "16:9",
+        "path": "wide-960/{frame}.webp",
+        "bytes": 8780696
+      },
+      {
+        "id": "tall-608",
+        "type": "image/webp",
+        "width": 608,
+        "height": 1080,
+        "aspect": "9:16",
+        "path": "tall-608/{frame}.webp",
+        "bytes": 9332054
+      },
+      {
+        "id": "tall-432",
+        "type": "image/webp",
+        "width": 432,
+        "height": 768,
+        "aspect": "9:16",
+        "path": "tall-432/{frame}.webp",
+        "bytes": 5618700
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "id": "arrival",
+      "frames": [
+        0,
+        42
+      ],
+      "poster": "posters/arrival.webp",
+      "priority": "critical",
+      "fallback": "posters/arrival.webp"
+    },
+    {
+      "id": "entrance",
+      "frames": [
+        42,
+        79
+      ],
+      "poster": "posters/entrance.webp",
+      "priority": "high",
+      "fallback": "posters/entrance.webp"
+    },
+    {
+      "id": "space",
+      "frames": [
+        79,
+        118
+      ],
+      "poster": "posters/space.webp",
+      "priority": "high",
+      "fallback": "posters/space.webp"
+    },
+    {
+      "id": "collection",
+      "frames": [
+        118,
+        170
+      ],
+      "poster": "posters/collection.webp",
+      "priority": "normal",
+      "fallback": "posters/collection.webp"
+    },
+    {
+      "id": "materials",
+      "frames": [
+        170,
+        215
+      ],
+      "poster": "posters/materials.webp",
+      "priority": "normal",
+      "fallback": "posters/materials.webp"
+    },
+    {
+      "id": "accessories",
+      "frames": [
+        215,
+        248
+      ],
+      "poster": "posters/accessories.webp",
+      "priority": "normal",
+      "fallback": "posters/accessories.webp"
+    },
+    {
+      "id": "stillness",
+      "frames": [
+        248,
+        288
+      ],
+      "poster": "posters/stillness.webp",
+      "priority": "normal",
+      "fallback": "posters/stillness.webp"
+    },
+    {
+      "id": "orchestra",
+      "frames": [
+        288,
+        310
+      ],
+      "poster": "posters/orchestra.webp",
+      "priority": "normal",
+      "fallback": "posters/orchestra.webp"
+    },
+    {
+      "id": "finale",
+      "frames": [
+        310,
+        324
+      ],
+      "poster": "posters/finale.webp",
+      "priority": "normal",
+      "fallback": "posters/finale.webp"
+    }
+  ],
+  "credits": {
+    "origin": "Rendered for this project with Blender Cycles from an original store model",
+    "licences": "docs/asset-licences.md"
+  }
+}
