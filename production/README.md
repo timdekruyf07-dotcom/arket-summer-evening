@@ -7,19 +7,28 @@ Only needed to change the store or the camera. The website does not use this fol
 ```bash
 cd production/rendering
 python build.py ../work/store.blend
+
+# 1. Renders on an even grid, and their depth
 python render.py ../work/store.blend ../work/wide --step 3
 python depth.py ../work/store.blend ../work/wide-depth
-python unseen.py ../work/wide-depth ../work/wide.txt
-python render.py ../work/store.blend ../work/wide --list ../work/wide.txt
-python develop.py ../work/wide ../work/wide-png --depth ../work/wide-depth
-python render.py ../work/store.blend ../work/tall --step 3 --portrait --size 608x1080
-python depth.py ../work/store.blend ../work/tall-depth --portrait --size 608x1080
-python unseen.py ../work/tall-depth ../work/tall.txt --portrait --size 608x1080
-python render.py ../work/store.blend ../work/tall --list ../work/tall.txt --portrait --size 608x1080
-python develop.py ../work/tall ../work/tall-png --depth ../work/tall-depth --portrait
+
+# 2. How the camera's journey is spread over the scroll distance
+python pace.py ../work/wide-depth ../work/pace.json --count 1297
+
+# 3. Exact depth of every film frame; what the renders have not seen is rendered in full
+python depth.py ../work/store.blend ../work/wide-dense --pace ../work/pace.json
+python unseen.py ../work/wide ../work/wide.txt --depth ../work/wide-depth --pace ../work/pace.json --dense ../work/wide-dense
+python render.py ../work/store.blend ../work/wide-extra --pace ../work/pace.json --list ../work/wide.txt
+
+# 4. The film, and how the picture drifts from each frame to the next
+mkdir -p ../work/drift
+python develop.py ../work/wide ../work/wide-png --depth ../work/wide-depth --pace ../work/pace.json --dense ../work/wide-dense --extra ../work/wide-extra
+python drift.py ../work/wide-dense ../work/pace.json ../work/drift/drift-wide.json
+
+# Portrait: repeat 1, 3 and 4 with "tall" for "wide", --portrait, and --size 608x1080 for render.py and depth.py
 python stills.py ../work/store.blend ../work/stills
 python develop.py ../work/stills ../work/stills --stills
-cd ../.. && python production/encode.py --wide production/work/wide-png --tall production/work/tall-png
+cd ../.. && python production/encode.py --wide production/work/wide-png --tall production/work/tall-png --pace production/work/pace.json --drift production/work/drift
 ```
 
 | File | Role |
@@ -30,11 +39,15 @@ cd ../.. && python production/encode.py --wide production/work/wide-png --tall p
 | `scene/camera.py` | **The camera route.** One line per key: chapter, moment, position, target, lens |
 | `render.py` | Path-traced key frames, linear EXR with depth. Can be stopped and restarted |
 | `depth.py` | Exact depth for every frame, with window glass left out |
+| `pace.py` | Spreads the journey over the scroll distance so the picture moves evenly |
 | `unseen.py` | Finds in-between frames that need a full render |
 | `develop.py` | In-between frames, exposure and colour |
+| `drift.py` | Movement of the picture from each frame to the next, for the site |
 | `garment-patterns.mjs`, `garments.py` | Patterns and cloth simulation; results are in `data/` |
 
-**In-between frames.** Every third frame is rendered. The two in between are projected from both neighbours using exact depth and the exact camera; reflections are blended, not recomputed. Where the camera passes something closely, neither neighbour has seen what appears behind it: `unseen.py` finds those frames and they are rendered in full. With a faster machine, use `--step 1` in `render.py` to render every frame. Of the 325 frames, 185 are rendered in full for wide screens and 182 for portrait. Resampling costs some sharpness, so `match_detail` brings each projected frame to the sharpness of its neighbours; otherwise the picture would flicker.
+**In-between frames.** The film has 1,297 frames. The renders lie on an even grid of 325 moments, of which 185 (wide) and 182 (portrait) are rendered; 16 and 9 film frames are rendered in addition. All others are projected from the renders on either side, using the exact depth of the frame itself and the exact camera, so nothing is guessed about shapes or outlines. Reflections and highlights are blended, not recomputed. Pixels next to an outline are taken from the render that sees them best; what neither has seen is looked up in the next render on either side, and `unseen.py` lists frames where more than 0.45% of the picture would still be missing. Those are rendered in full. `match_detail` keeps sharpness constant, otherwise the picture would flicker.
+
+**Pace.** `pace.py` measures how far the picture moves along the route and spreads the frames so that each moves about the same distance. Film time and scroll distance therefore differ; the curve is stored in the manifest. The route itself is unchanged.
 
 **The projected orchestra** gets its contrast back in `develop.py` (`projection_window`): daylight washes it out in the render. The window follows the geometry of the screen, so nothing else changes.
 

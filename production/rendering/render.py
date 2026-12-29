@@ -7,6 +7,7 @@ Frames are stored as linear EXR with depth; develop.py turns them into images.
 Existing files are skipped, so an interrupted job can simply be restarted.
 """
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -28,6 +29,7 @@ p.add_argument("--threads", type=int, default=0)
 p.add_argument("--portrait", action="store_true")
 p.add_argument("--step", type=int, default=1)
 p.add_argument("--list", help="file with frame numbers, from unseen.py")
+p.add_argument("--pace", help="pace.json: --list then holds frames of the finished film")
 a = p.parse_args()
 
 bpy.ops.wm.open_mainfile(filepath=str(Path(a.blend).resolve()))
@@ -57,7 +59,8 @@ out.mkdir(parents=True, exist_ok=True)
 if a.at:
     jobs = [(f"at-{float(t):.3f}", float(t)) for t in a.at.split(",")]
 elif a.list:
-    jobs = [(f"{int(i):04d}", int(i) / (a.total - 1)) for i in Path(a.list).read_text().split()]
+    times = json.loads(Path(a.pace).read_text())["times"] if a.pace else [i / (a.total - 1) for i in range(a.total)]
+    jobs = [(f"{int(i):04d}", times[int(i)]) for i in Path(a.list).read_text().split()]
 else:
     lo, hi = map(int, a.frames.split(":"))
     jobs = [(f"{i:04d}", i / (a.total - 1)) for i in range(lo, min(hi, a.total), a.step)]
