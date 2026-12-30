@@ -10,7 +10,7 @@ Playwright is not a dependency of the site. If it is installed globally, run the
 
 ## What is covered
 
-Last full run on the final media: 37 tests, 37 passed, in Chromium.
+Last full run on the final media, with the terrazzo: 37 tests, 37 passed, in Chromium.
 
 | Area | Checks |
 | --- | --- |
@@ -148,3 +148,29 @@ Two findings worth keeping: drawing software-decoded frames, or making an `Image
 - Hardware video decoding and drawing with a graphics card; the test machine has neither. Both should make decoding and copying cheaper, but that is an expectation, not a measurement
 - Screen readers; only structure, focus and keyboard use were tested
 - The published GitHub Pages address; the subpath was tested locally
+
+## After the terrazzo
+
+The same tool, the version before (`f089d3d`) and after measured in turn on the same machine. The code of the site did not change; only the media did.
+
+| | First film picture (ms) | Requested (MB) | Memory of the whole browser (MB) | Decoding a frame (ms) | Pictures/s: slow, normal, fast, back, back fast, reversals |
+|---|---|---|---|---|---|
+| Desktop, no limits | 1111 → 365 | 24.0 → 25.2 | 549 → 569 | 2.3 → 2.1 | 60, 60, 60, 60, 60, 60 → 60, 60, 60, 60, 60, 60 |
+| Desktop, 10 Mbit/s | 1675 → 1672 | 36.3 → 37.6 | 560 → 583 | 2.5 → 3.0 | 52, 60, 60, 60, 60, 60 → 52, 60, 60, 60, 60, 60 |
+| Desktop, processor 4× slower | 851 → 703 | 29.4 → 30.6 | 483 → 470 | 2.9 → 3.1 | 58, 42, 37, 49, 45, 35 → 59, 48, 43, 44, 42, 37 |
+| Desktop, processor 6× slower | 1243 → 1110 | 28.6 → 29.8 | 422 → 426 | 4.5 → 4.6 | 29, 24, 20, 25, 19, 23 → 32, 25, 17, 23, 19, 22 |
+| Phone format, no limits | 431 → 238 | 13.1 → 14.4 | 401 → 403 | 1.9 → 2.3 | 60, 60, 60, 60, 60, 60 → 60, 60, 60, 60, 60, 60 |
+| Phone format, processor 4× slower, average of 4 | 540 → 556 | 13.1 → 14.4 | 400 → 412 | 3.4 → 3.9 | 60, 57, 54, 57, 53, 51 → 60, 58, 49, 55, 47, 46 |
+
+The 1111 ms is the very first measurement of all, probably with a cold disk; earlier this version took 372 ms. On the slowed phone the results vary a lot from run to run (fast scrolling back: 44 to 58 before, 43 to 55 after); on average it is somewhat slower where the platform or a column fills the screen.
+
+| Video | Before | After |
+|---|---|---|
+| 1600 × 900 | 23.2 MB | 24.4 MB |
+| 960 × 540 | 11.9 MB | 12.5 MB |
+| 608 × 1080 | 12.3 MB | 13.6 MB |
+| 432 × 768 | 7.6 MB | 8.4 MB |
+
+Fine grain costs data. The growth is in the segments with the platform or a column close by; the heaviest segments are still those of the brick facade.
+
+Frame by frame, sharpness and brightness vary no more than before (largest step in sharpness, wide 7.9% in both versions, portrait 9.1% → 7.1%). At the borders between new and unchanged frames the difference is 0.0 levels.

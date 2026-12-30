@@ -23,6 +23,7 @@ import OpenEXR
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from affected import terrazzo_mask  # noqa: E402
 from scene import camera as film  # noqa: E402
 from scene.architecture import ARC_CENTER, ARC_RADIUS, ARC_SPAN  # noqa: E402
 from stills import STILLS  # noqa: E402
@@ -141,6 +142,35 @@ def match_detail(color, a, b, k):
     return c / (1 - c)
 
 
+def grain(color, points):
+    """How much fine detail the terrazzo in a picture shows, and where it is."""
+    mask = cv2.erode(terrazzo_mask(points).astype(np.uint8), np.ones((5, 5), np.uint8))
+    if mask.sum() < 1500:
+        return None, mask
+    c = color.astype(np.float32)
+    return cv2.Laplacian((c / (1 + c)).mean(axis=2), cv2.CV_32F)[mask > 0].std(), mask
+
+
+def match_grain(color, points, a, b, k):
+    """match_detail for the terrazzo alone.
+
+    Its chips are only a few pixels wide, so a small difference in sharpness
+    from one frame to the next, lost in the whole picture, would shimmer there.
+    """
+    now, mask = grain(color, points)
+    if now is None or not (a or b):
+        return color
+    wanted = (a or b) * (1 - k) + (b or a) * k
+    where = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.5)[..., None]
+    for _ in range(4):
+        c = color / (1 + color)
+        fine = c - cv2.GaussianBlur(c, (0, 0), 0.8)
+        c = np.clip(c + fine * where * np.clip(wanted / now - 1, -0.4, 0.6), 0, 0.999)
+        color = c / (1 - c)
+        now = grain(color, points)[0]
+    return color
+
+
 def projection_window(color, points):
     """Contrast for the projected orchestra only.
 
@@ -222,7 +252,8 @@ if __name__ == "__main__":
                 del cache[old]
             t, image, z = renders[k]
             img, z = read(image), np.load(z)["z"]
-            cache[k] = (img, z, cv2.erode(z, np.ones((7, 7), np.uint8))), Pose(t, img.shape[1], img.shape[0], a.portrait)
+            view = Pose(t, img.shape[1], img.shape[0], a.portrait)
+            cache[k] = (img, z, cv2.erode(z, np.ones((7, 7), np.uint8))), view, grain(img, view.points(z))[0]
         return cache[k]
 
     for i in range(lo, hi):
@@ -237,7 +268,8 @@ if __name__ == "__main__":
             color = key(n + round(k))[0][0]
         else:
             a0, a1 = key(n), key(n + 1)
-            others = [key(j) for j in (n - 1, n + 2) if 0 <= j < len(at)]
-            color = match_detail(between(a0, a1, pose, depth, k, others), a0[0][0], a1[0][0], k)
+            others = [key(j)[:2] for j in (n - 1, n + 2) if 0 <= j < len(at)]
+            color = match_detail(between(a0[:2], a1[:2], pose, depth, k, others), a0[0][0], a1[0][0], k)
+            color = match_grain(color, pose.points(depth), a0[2], a1[2], k)
         grade(scene, projection_window(color, pose.points(depth)), t, target)
     print("developed", lo, hi)

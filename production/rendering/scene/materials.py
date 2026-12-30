@@ -147,6 +147,63 @@ def travertine():
 
 
 @material
+def terrazzo():
+    """Honed grey terrazzo for the two lounge columns and the drum platform.
+
+    A solid material in world metres: every chip is a Voronoi cell cut by the
+    surface, as in real terrazzo. So the scale is the same on every object, and
+    there are no seams, repeats or stretched sides. Slightly lighter than the
+    reference photo, to read as the same grey in the evening light. See docs/terrazzo.md.
+    """
+    n = Nodes("Terrazzo grey")
+    world = n.add("NewGeometry").outputs["Position"]
+    warp = n.noise(world, 260, 2)
+    offset = n.add("VectorMath", {0: n.add("VectorMath", {0: warp.outputs["Color"], 1: (0.5,) * 3}, operation="SUBTRACT"), 1: (0.0022,) * 3}, operation="MULTIPLY")
+    point = n.add("VectorMath", {0: world, 1: offset}, operation="ADD")
+    cloud, sand = n.noise(world, 9, 4), n.noise(world, 620, 3, rough=0.7)
+    base = n.mix(n.ramp(cloud, (0.3, "#b4ada6"), (0.7, "#beb7af")), n.ramp(sand, (0.3, 0.52), (0.5, 0.97), (0.72, 1.26)))
+    chips = None
+    # cell size (m), stretch, rotation, gap between chips, then (share of the cells, colour, …)
+    for size, stretch, turn, gap, kinds in TERRAZZO:
+        v = n.add("Mapping", {"Vector": point, "Scale": tuple(1 / (size * k) for k in stretch), "Rotation": turn})
+        cell = n.add("TexVoronoi", {"Vector": v, "Scale": 1.0}, feature="F1")
+        edge = n.add("TexVoronoi", {"Vector": v, "Scale": 1.0}, feature="DISTANCE_TO_EDGE")
+        pick = n.add("SeparateColor", {"Color": cell.outputs["Color"]})
+        kind = n.add("ValToRGB", {"Fac": pick.outputs[0]})
+        kind.color_ramp.interpolation = "CONSTANT"
+        els, at = kind.color_ramp.elements, 0.0
+        while len(els) < len(kinds) + 1:
+            els.new(0.5)
+        for e, (share, col) in zip(els, [*kinds, (0, "#b9b2aa")]):
+            e.position, e.color = at, srgb(col)
+            at += share
+        tone = n.ramp(pick.outputs[1], (0.0, 0.84), (1.0, 1.1))
+        # Chips differ in size, and cells without a chip stay cement.
+        inset = n.math("ADD", n.math("MULTIPLY", pick.outputs[2], 0.16), gap)
+        inside = n.math("DIVIDE", n.math("SUBTRACT", edge.outputs["Distance"], inset), 0.05)
+        inside = n.math("MINIMUM", n.math("MAXIMUM", inside, 0.0), 1.0)
+        mask = n.math("MULTIPLY", inside, n.math("LESS_THAN", pick.outputs[0], sum(k[0] for k in kinds)))
+        base = n.mix(base, n.mix(kind, tone), mask, "MIX")
+        chips = mask if chips is None else n.math("MAXIMUM", chips, mask)
+    rough = n.math("SUBTRACT", 0.46, n.math("MULTIPLY", chips, 0.08))
+    height = n.math("ADD", n.math("MULTIPLY", chips, 0.5), n.math("MULTIPLY", sand, 0.5))
+    return n.shade(Base_Color=base, Roughness=rough, Normal=n.bump(height, 0.10, 0.0006))
+
+
+BLACK, SOOT, WHITE, CREAM, PALE, WARM, MOUSE, STEEL, SAND, RUST = (
+    "#2f2b28", "#46413d", "#e8e3dc", "#d9cfbc", "#c8c2ba", "#c3b49f", "#9f9993", "#a8a7a4", "#bf9f74", "#9c6440")
+# From fine to coarse: a large chip is never crossed by a smaller one.
+TERRAZZO = [
+    (0.0044, (1.1, 0.95, 1), (0.7, 0.5, 1.3), 0.04, ((0.085, BLACK), (0.045, WHITE), (0.12, MOUSE), (0.12, PALE))),
+    (0.0095, (1.2, 0.9, 0.9), (1.1, 0.3, 2.2), 0.05, ((0.16, PALE), (0.12, MOUSE), (0.12, STEEL), (0.02, WARM), (0.024, WHITE), (0.02, CREAM))),
+    (0.0088, (1.25, 0.8, 0.9), (0.2, 1.3, 2.7), 0.06, ((0.105, BLACK), (0.025, SOOT), (0.024, WHITE), (0.004, RUST))),
+    (0.0185, (1, 1, 0.8), (0.4, 0.2, 0.9), 0.05, ((0.11, PALE), (0.09, MOUSE), (0.10, STEEL), (0.025, WARM))),
+    (0.0150, (1.25, 0.85, 0.85), (0.3, 0.8, 1.9), 0.06, ((0.036, WHITE), (0.030, CREAM), (0.006, SAND), (0.006, RUST))),
+    (0.0150, (0.8, 1.25, 0.9), (0.9, 0.1, 0.6), 0.06, ((0.098, BLACK), (0.018, SOOT))),
+]
+
+
+@material
 def brick(tint="#95735f", value=0.7):
     n = Nodes(f"Brick {tint}")
     tc = n.add("TexCoord")

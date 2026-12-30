@@ -129,7 +129,7 @@ RANGE = [
 def drum(loc):
     """Rose drum with a circular rail underneath (store display board)."""
     x, y, _ = loc
-    s.cylinder("Drum platform", 1.28, 0.09, loc, m.travertine(), 0.015, 128)
+    s.cylinder("Drum platform", 1.28, 0.09, loc, m.terrazzo(), 0.015, 128)
     s.cylinder("Drum column", 0.2, 4.0, loc, m.tile("rose"), 0)
     s.lathe("Drum", [(0.2, 2.5), (0.93, 2.5), (0.96, 2.53), (0.96, 3.62), (0.93, 3.65), (0.2, 3.65)], m.cloth("#dfb3b0"), loc, 128)
     s.ring("Drum light", 0.72, 0.014, (x, y, 2.492), m.glow("#ffe6c8", 9))

@@ -60,8 +60,8 @@ def shell():
     s.ring("Ceiling ring", 1.75, 0.045, (2.35, 5.6, HEIGHT - 0.01), cream)
     s.ring("Ceiling ring", 2.35, 0.03, (2.35, 5.6, HEIGHT - 0.01), cream)
 
-    for x, y in ((-2.75, 12.7), (3.35, 12.7)):
-        s.cylinder("Round column", 0.24, HEIGHT, (x, y, 0), m.plaster(CREAM), 0)
+    for side, x, y in (("left", -2.75, 12.7), ("right", 3.35, 12.7)):
+        s.cylinder(f"Lounge column {side}", 0.24, HEIGHT, (x, y, 0), m.terrazzo(), 0)
         s.cylinder("Column foot", 0.29, 0.09, (x, y, 0), m.travertine(), 0.01)
     skirting = m.wood("dark", "y")
     s.box("Skirting", (0.03, 6.2, 0.1), (5.985, 16.9, 0), skirting)

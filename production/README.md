@@ -42,10 +42,13 @@ cd ../.. && python production/encode.py --wide production/work/wide-png --tall p
 | `pace.py` | Spreads the journey over the scroll distance so the picture moves evenly |
 | `unseen.py` | Finds in-between frames that need a full render |
 | `develop.py` | In-between frames, exposure and colour |
+| `affected.py`, `patch.py` | After a local change: which renders it touches, and putting partly rendered pictures back. Example: [terrazzo](../docs/terrazzo.md) |
 | `drift.py` | Movement of the picture from each frame to the next, for the site |
 | `garment-patterns.mjs`, `garments.py` | Patterns and cloth simulation; results are in `data/` |
 
 **In-between frames.** The film has 1,297 frames. The renders lie on an even grid of 325 moments, of which 185 (wide) and 182 (portrait) are rendered; 16 and 9 film frames are rendered in addition. All others are projected from the renders on either side, using the exact depth of the frame itself and the exact camera, so nothing is guessed about shapes or outlines. Reflections and highlights are blended, not recomputed. Pixels next to an outline are taken from the render that sees them best; what neither has seen is looked up in the next render on either side, and `unseen.py` lists frames where more than 0.45% of the picture would still be missing. Those are rendered in full. `match_detail` keeps sharpness constant, otherwise the picture would flicker.
+
+**Changing one thing.** A new material does not need a new film. `affected.py` finds the renders that change and which part of them, `render.py --regions` renders only that, and `encode.py --only-wide … --only-tall …` replaces only the segments concerned. [docs/terrazzo.md](../docs/terrazzo.md) has the commands.
 
 **Pace.** `pace.py` measures how far the picture moves along the route and spreads the frames so that each moves about the same distance. Film time and scroll distance therefore differ; the curve is stored in the manifest. The route itself is unchanged.
 
