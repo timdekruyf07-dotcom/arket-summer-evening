@@ -20,3 +20,5 @@ Based on the owner's recording of twelve mood boards (location, culture, lightin
 **Typography.** Playfair Display for titles, with italics as the only ornament; DM Sans for text; Manrope for labels. Captions sit bottom left, over a shade that comes and goes with them.
 
 **Avoided on purpose.** Mannequins, visible people, floating interface panels, neon or purple light, extreme wide angles, decorative particles.
+
+**Later refinement.** The two lounge columns and the platform under the rose drum are honed grey terrazzo instead of cream plaster and travertine: see [terrazzo.md](terrazzo.md).

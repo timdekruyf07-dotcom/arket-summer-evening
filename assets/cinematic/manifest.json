@@ -19,12 +19,12 @@
         "height": 900,
         "aspect": "16:9",
         "path": "wide-1600/{frame}.webp",
-        "bytes": 17387184,
+        "bytes": 18332730,
         "drift": "drift-wide.json",
         "video": {
           "path": "video/wide-1600/{segment}.bin",
           "codec": "vp09.00.40.08",
-          "bytes": 23185886
+          "bytes": 24380146
         }
       },
       {
@@ -34,12 +34,12 @@
         "height": 540,
         "aspect": "16:9",
         "path": "wide-960/{frame}.webp",
-        "bytes": 8275194,
+        "bytes": 8696976,
         "drift": "drift-wide.json",
         "video": {
           "path": "video/wide-960/{segment}.bin",
           "codec": "vp09.00.31.08",
-          "bytes": 11883437
+          "bytes": 12527332
         }
       },
       {
@@ -49,12 +49,12 @@
         "height": 1080,
         "aspect": "9:16",
         "path": "tall-608/{frame}.webp",
-        "bytes": 8653910,
+        "bytes": 9535330,
         "drift": "drift-tall.json",
         "video": {
           "path": "video/tall-608/{segment}.bin",
           "codec": "vp09.00.31.08",
-          "bytes": 12257127
+          "bytes": 13584221
         }
       },
       {
@@ -64,12 +64,12 @@
         "height": 768,
         "aspect": "9:16",
         "path": "tall-432/{frame}.webp",
-        "bytes": 5226930,
+        "bytes": 5711636,
         "drift": "drift-tall.json",
         "video": {
           "path": "video/tall-432/{segment}.bin",
           "codec": "vp09.00.30.08",
-          "bytes": 7646443
+          "bytes": 8417434
         }
       }
     ]
