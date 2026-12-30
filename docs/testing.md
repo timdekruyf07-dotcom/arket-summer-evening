@@ -162,7 +162,7 @@ The same tool, the version before (`f089d3d`) and after measured in turn on the 
 | Phone format, no limits | 431 → 238 | 13.1 → 14.4 | 401 → 403 | 1.9 → 2.3 | 60, 60, 60, 60, 60, 60 → 60, 60, 60, 60, 60, 60 |
 | Phone format, processor 4× slower, average of 4 | 540 → 556 | 13.1 → 14.4 | 400 → 412 | 3.4 → 3.9 | 60, 57, 54, 57, 53, 51 → 60, 58, 49, 55, 47, 46 |
 
-The very first measurement of all ran on a cold disk; that explains the 1111 ms. On the slowed phone the results vary a lot from run to run (for fast scrolling back from 43 to 58 in both versions); on average it is somewhat slower where the platform or a column fills the screen.
+The 1111 ms is the very first measurement of all, probably with a cold disk; earlier this version took 372 ms. On the slowed phone the results vary a lot from run to run (fast scrolling back: 44 to 58 before, 43 to 55 after); on average it is somewhat slower where the platform or a column fills the screen.
 
 | Video | Before | After |
 |---|---|---|
